@@ -50,6 +50,7 @@
   var authReady = false;
   var currentUser = null;
   var firstSnapshotProcessed = false;
+  var heldPreSync = {};
   var bannerShown = false;
   var pillEl = null;
   var overlayEl = null;
@@ -60,6 +61,11 @@
   window.__gscSyncPush = function (key, value) {
     if (SM) { if (window.__gscSMLocal) window.__gscSMLocal(key, value); return; } // showman phones never write to the owner's records
     if (typeof key !== "string" || key.indexOf(SYNC_KEY_PREFIX) !== 0) return;
+    // Writes made while the app is still starting up (before this device has heard from the
+    // cloud) are held back. On a phone/browser with old or empty storage, startup writes default
+    // values (like the year list); sending those with a fresh time used to overwrite the real
+    // ones on every device. Held writes are settled once the cloud answers.
+    if (!firstSnapshotProcessed) { heldPreSync[key] = true; return; }
     pendingPushQueue.push({ key: key, value: value, ts: Date.now() });
     flushQueue();
     if (window.__gscSMOwnerTouch) window.__gscSMOwnerTouch(key);
@@ -315,6 +321,21 @@
     }
   }
 
+  // Startup writes held back above: if the cloud had a newer copy it just won (in the snapshot);
+  // if this device had saved the key itself more recently than the cloud (a real edit), send it now.
+  function settleHeldWrites(remoteKeysSeen, changedKeys) {
+    Object.keys(heldPreSync).forEach(function (key) {
+      if (!remoteKeysSeen[key]) return; // missing in the cloud: backfill sends it
+      if (changedKeys.indexOf(key) >= 0) return; // cloud copy was newer and replaced it
+      var localTs = parseInt(localStorage.getItem(META_PREFIX + key) || "0", 10);
+      if (!localTs) return; // never saved on this device before: cloud wins
+      var value = localStorage.getItem(LOCAL_PREFIX + key);
+      pendingPushQueue.push({ key: key, value: value, ts: Date.now() });
+    });
+    heldPreSync = {};
+    flushQueue();
+  }
+
   function startListening() {
     var FB = window.__fb;
     var colRef = FB.collection(db, "petry_sync");
@@ -348,7 +369,11 @@
         });
 
         if (!firstSnapshotProcessed) {
+          // An empty answer from this device's own cache isn't the real cloud yet — wait for it.
+          var fromCache = !!(snap.metadata && snap.metadata.fromCache);
+          if (fromCache && snap.size === 0) { setPillState(navigator.onLine === false ? "offline" : "syncing"); return; }
           firstSnapshotProcessed = true;
+          settleHeldWrites(remoteKeysSeen, changedKeys);
           backfillMissingLocalKeys(remoteKeysSeen);
         }
 
