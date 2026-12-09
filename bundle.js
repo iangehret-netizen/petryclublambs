@@ -2336,7 +2336,7 @@ function GxTour(){var ss=ge.useState(null),steps=ss[0],setSteps=ss[1],is=ge.useS
 
 /* ===================== v73 ===================== */
 /* ---- Lambing Records -> Lamb Roster: each lamb copied once into the year after its birth year ---- */
-function gxLambYear(l){var y=gxYear(l&&l.dob);if(y)return String(+y+1);var m=/^(\d{2})\d{2,}/.exec(String((l&&l.tag)||"").trim());return m?String(2000+ +m[1]):""}
+function gxLambYear(l){var y=gxYear(l&&l.dob);if(y)return String(+y+1);var tg=String((l&&l.tag)||"").trim(),pf=String(gxGet(GXK.scrapie,"")||"").trim();if(pf&&tg.toUpperCase().indexOf(pf.toUpperCase())===0)tg=tg.slice(pf.length);var m=/^(\d{2})\d{2,}/.exec(tg);return m?String(2000+ +m[1]):""}
 var gxL2R_busy=!1,gxL2R_again=!1;
 async function gxLambsToRoster(){var L=(gxHd.lambing||[]).filter(function(l){return l&&l.id});if(!L.length)return;
   if(gxL2R_busy){gxL2R_again=!0;return}gxL2R_busy=!0;
