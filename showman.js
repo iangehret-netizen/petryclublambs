@@ -182,6 +182,7 @@
           active: active, label: f ? f.names.join(" & ") : ((lsGet("__smpub:" + h) || {}).label || ""),
           perms: perms, years: f ? Object.keys(f.years).sort().reverse() : ((lsGet("__smpub:" + h) || {}).years || []),
           products: active && perms.health && perms.health !== "hidden" ? (lsGet("sheepwrld:healthproducts") || []) : [],
+          feednames: active ? (lsGet("sheepwrld:feednames") || null) : null,
           processed: log.filter(function (l) { return l.code === code; }).map(function (l) { return l.id; }).slice(-300)
         };
         if (active) {
@@ -286,7 +287,7 @@
   };
   window.__gscSMOwnerTouch = function (key) {
     if (!owner) return;
-    if (key === "*" || /^sheepwrld:(showbarn:|showman$|healthproducts$|years$|exercise$|events$)/.test(key)) schedulePublish();
+    if (key === "*" || /^sheepwrld:(showbarn:|showman$|healthproducts$|years$|exercise$|events$|feednames$)/.test(key)) schedulePublish();
   };
   // UI helpers for Settings > Showman Codes
   function decide(ids, approve) {
@@ -385,6 +386,7 @@
     var ys = JSON.stringify(r.years || []);
     if (localStorage.getItem(LS + "sheepwrld:years") !== ys) { localStorage.setItem(LS + "sheepwrld:years", ys); changed = true; }
     if (r.products) localStorage.setItem(LS + "sheepwrld:healthproducts", JSON.stringify(r.products));
+    if (r.feednames) localStorage.setItem(LS + "sheepwrld:feednames", JSON.stringify(r.feednames));
     if (changed && reload) { try { window.dispatchEvent(new Event("gsc-reload-season")); } catch (e) {} }
     return changed;
   }
