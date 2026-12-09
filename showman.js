@@ -129,7 +129,7 @@
     var d = lsGet("sheepwrld:showbarn:" + y) || {};
     return (d.sheep || []).filter(function (s) { return showmanMatch(f.years[y], s.showman); });
   }
-  function buildYear(d, names, perms) {
+  function buildYear(d, names, perms, y) {
     var ids = {};
     var sheep = (d.sheep || []).filter(function (s) { return showmanMatch(names, s.showman); });
     sheep.forEach(function (s) { ids[s.id] = 1; });
@@ -137,7 +137,7 @@
     function hid(t) { return !perms[t] || perms[t] === "hidden"; }
     return {
       exhibitors: (d.exhibitors || []).filter(function (e) { return names.some(function (n) { return nname(n) === nname(e.name); }); })
-        .map(function (e) { var c = Object.assign({}, e); delete c.code; return c; }),
+        .map(function (e) { var c = Object.assign({}, e); delete c.code; delete c.notes; return c; }),
       sheep: sheep.map(function (s) { var c = Object.assign({}, s); delete c.price; delete c.county; return c; }),
       weights: hid("weights") && hid("weighday") ? {} : pick(d.weights),
       records: hid("health") ? {} : pick(d.records),
@@ -154,7 +154,13 @@
         });
         return c;
       }),
-      showResults: hid("results") ? [] : (d.showResults || []).filter(function (r) { return ids[r.sheepId]; })
+      showResults: hid("results") ? [] : (d.showResults || []).filter(function (r) { return ids[r.sheepId]; }),
+      // v85: exercise programs for their lambs (view only), follows the Feeds permission
+      exercise: hid("feeds") ? {} : pick((lsGet("sheepwrld:exercise") || {})[y] || {}),
+      // v88: events that hold shows
+      events: hid("calendar") ? [] : ((lsGet("sheepwrld:events") || {})[y] || []).map(function (ev) {
+        var c = Object.assign({}, ev); c.going = (ev.going || []).filter(function (i) { return ids[i]; }); return c;
+      })
     };
   }
   function schedulePublish() { if (!owner) return; clearTimeout(pubTimer); pubTimer = setTimeout(publishAll, 2000); }
@@ -181,7 +187,7 @@
         if (active) {
           for (var y in f.years) {
             var d = lsGet("sheepwrld:showbarn:" + y); if (!d) continue;
-            var data = JSON.stringify(buildYear(d, f.years[y], perms)), pk = "__smpub:" + h + ":" + y;
+            var data = JSON.stringify(buildYear(d, f.years[y], perms, y)), pk = "__smpub:" + h + ":" + y;
             if (localStorage.getItem(LS + pk) !== data) {
               await FB.setDoc(FB.doc(db, "petry_sm", h, "years", y), { data: data, ts: Date.now() });
               localStorage.setItem(LS + pk, data);
@@ -280,7 +286,7 @@
   };
   window.__gscSMOwnerTouch = function (key) {
     if (!owner) return;
-    if (key === "*" || /^sheepwrld:(showbarn:|showman$|healthproducts$|years$)/.test(key)) schedulePublish();
+    if (key === "*" || /^sheepwrld:(showbarn:|showman$|healthproducts$|years$|exercise$|events$)/.test(key)) schedulePublish();
   };
   // UI helpers for Settings > Showman Codes
   function decide(ids, approve) {
