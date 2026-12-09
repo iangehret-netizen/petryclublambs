@@ -2158,7 +2158,7 @@ function GxHerdLambRoster(){var raw=useOf(GX_HLR);useGx("gx:hbf","");
   ge.useEffect(function(){if(raw&&ofNeedsRoster(raw))gxOfSave(GX_HLR,function(x){return x})},[!!raw]);
   if(!raw)return gxE("div",{className:"text-sm text-neutral-400 text-center py-16"},"Loading\u2026");
   var props={farm:{id:GX_HLR,name:"Petry"},data:gxHlrData(),save:function(fn){gxOfSave(GX_HLR,fn)},goEwe:function(k){var n=String(k||""),e=/^e:/.test(n)?(gxHd.herd||[]).concat(gxHd.sold||[]).filter(function(s){return"e:"+s.id===n})[0]:null;gxHerdGoDam(e?e.name:n.replace(/^t:/,""))}};
-  return gxE("div",{className:"pb-16"},gxE(GxL2RCard),gxE(GxOfRoster,props))}
+  return gxE("div",{className:"pb-16"},gxE(GxOfRoster,props))}
 
 /* ===================== v72 ===================== */
 /* ---- small toast ---- */
