@@ -306,7 +306,7 @@
     var sec = curSec(), tab = curTab();
     var map = { "sl:roster": "sl.roster.sheep", "hd:roster": "hd.roster", "hd:breeding": "hd.breeding", "hd:lambing": "hd.lambing" };
     var gid = map[sec + ":" + tab];
-    if (gid) {
+    if (gid && regFor(gid)) {
       // make sure it's that table (first column matches)
       var first = regFor(gid).fields.filter(function (f) { return true; });
       var labels = first.map(function (f) { return (f[4] || f[1]).toUpperCase(); });
@@ -861,7 +861,7 @@
     if (PASS || ev.defaultPrevented) return;
     var t = ev.target; if (!t || !t.closest) return;
     if (!t.closest(".gx-body") || t.closest("#gsc-v90-pop, #gsc-view-pop, [data-gsc-noview], .gx-opts-menu, .gx-v90-reorder")) return;
-    var tab = curTab(); if (!tab || tab === "years" || tab === "settings" || tab === "notebook" || tab === "audit") return;
+    var tab = curTab(); if (!tab || /^(years|settings|hsettings|notebook|audit|activity|lookup)$/.test(tab)) return;
     var idx = buildIndex(), hit = hitRecord(t, idx);
     if (!hit) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
