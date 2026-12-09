@@ -1,4 +1,4 @@
-const CACHE_NAME = "petry-app-v85";
+const CACHE_NAME = "petry-app-v86";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",

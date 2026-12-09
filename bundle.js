@@ -2149,7 +2149,7 @@ function GxHerdLambRoster(){var raw=useOf(GX_HLR);useGx("gx:hbf","");
   ge.useEffect(function(){if(raw&&ofNeedsRoster(raw))gxOfSave(GX_HLR,function(x){return x})},[!!raw]);
   if(!raw)return gxE("div",{className:"text-sm text-neutral-400 text-center py-16"},"Loading\u2026");
   var props={farm:{id:GX_HLR,name:"Petry"},data:gxHlrData(),save:function(fn){gxOfSave(GX_HLR,fn)},goEwe:function(k){var n=String(k||""),e=/^e:/.test(n)?(gxHd.herd||[]).concat(gxHd.sold||[]).filter(function(s){return"e:"+s.id===n})[0]:null;gxHerdGoDam(e?e.name:n.replace(/^t:/,""))}};
-  return gxE("div",{className:"pb-16"},gxE(GxOfRoster,props))}
+  return gxE("div",{className:"pb-16"},gxE(GxL2RCard),gxE(GxOfRoster,props))}
 
 /* ===================== v72 ===================== */
 /* ---- small toast ---- */
@@ -2351,6 +2351,26 @@ async function gxLambsToRoster(){var L=(gxHd.lambing||[]).filter(function(l){ret
         x.roster.push({id:Nr(),year:y,farmTag:l.tag||"",nickname:l.nickname||"",scrapieTag:"",sex:l.sex==="Female"?"Ewe":l.sex==="Male"?"Ram":(l.sex||""),breed:br,sire:l.sire||"",dam:l.dam||"",dob:l.dob||"",soldTo:l.soldTo||"",showmen:[],notes:notes,fromLambing:l.id});
         if(t)tags[t]=1;if(x.years.indexOf(y)<0)x.years.push(y)});return x})}
   finally{gxL2R_busy=!1;if(gxL2R_again){gxL2R_again=!1;setTimeout(gxLambsToRoster,50)}}}
+/* ---- v101: Lamb Roster status + "Copy missing lambs" (re-copies lambs that aren't in the Lamb Roster, even if marked copied before) ---- */
+function gxL2RStatus(){var L=(gxHd.lambing||[]).filter(function(l){return l&&l.id}),d=gxOfData(GX_HLR)||{},have={},tags={};
+  (d.roster||[]).forEach(function(r){if(r.fromLambing)have[r.fromLambing]=1;var t=gxNorm(r.farmTag);if(t)tags[t]=1});
+  var miss=[],noYr=[];L.forEach(function(l){var t=gxNorm(l.tag);if(have[l.id]||(t&&tags[t]))return;if(gxLambYear(l))miss.push(l);else noYr.push(l)});
+  return{total:L.length,inRoster:(d.roster||[]).length,miss:miss,noYr:noYr}}
+function gxL2REntry(l){var notes=[l.lineage?"Lineage: "+l.lineage:"",l.price?"Price: "+l.price:"",l.showedBy?"Showed by: "+l.showedBy:"",l.notes].filter(Boolean).join("\n");
+  var br="";try{br=l.breed||gxL2RBreed(l.dam)||""}catch(e){}
+  return{id:Nr(),year:gxLambYear(l),farmTag:l.tag||"",nickname:l.nickname||"",scrapieTag:"",sex:l.sex==="Female"?"Ewe":l.sex==="Male"?"Ram":(l.sex||""),breed:br,sire:l.sire||"",dam:l.dam||"",dob:l.dob||"",soldTo:l.soldTo||"",showmen:[],notes:notes,fromLambing:l.id}}
+function gxL2RCopyMissing(){var st=gxL2RStatus();if(!st.miss.length)return 0;
+  gxOfSave(GX_HLR,function(x){x.roster=x.roster||[];x.years=x.years||[];x.lambCopied=(x.lambCopied||[]).slice();
+    st.miss.forEach(function(l){var e=gxL2REntry(l);x.roster.push(e);if(x.lambCopied.indexOf(l.id)<0)x.lambCopied.push(l.id);if(x.years.indexOf(e.year)<0)x.years.push(e.year)});return x});
+  return st.miss.length}
+function GxL2RCard(){useOf(GX_HLR);var tk=ge.useState(0),bump=tk[1],st=gxL2RStatus();if(!st.total)return null;
+  var ys={};st.miss.forEach(function(l){var y=gxLambYear(l);ys[y]=(ys[y]||0)+1});
+  return gxE(Gn,{className:"mb-4"},
+    gxE("div",{className:"text-xs text-neutral-500"},st.total+" lamb"+(st.total===1?"":"s")+" in Lambing Records · "+st.inRoster+" in the Lamb Roster"+(st.miss.length?" · "+st.miss.length+" not copied yet":"")+(st.noYr.length?" · "+st.noYr.length+" waiting for a DOB":"")),
+    st.miss.length?gxE("div",{className:"flex items-center gap-2 flex-wrap mt-2"},
+      gxE(tt,{onClick:function(){if(!confirm("Copy "+st.miss.length+" lamb"+(st.miss.length===1?"":"s")+" from Lambing Records into the Lamb Roster?\n\n"+Object.keys(ys).sort().map(function(y){return y+": "+ys[y]}).join("\n")+"\n\nEach lamb goes in the year after it was born."))return;var n=gxL2RCopyMissing();bump(function(v){return v+1});setTimeout(function(){alert(n+" lamb"+(n===1?"":"s")+" copied.")},50)}},"Copy "+st.miss.length+" missing lamb"+(st.miss.length===1?"":"s")),
+      gxE("span",{className:"text-[11px] text-neutral-400"},"Goes in the year after birth: "+Object.keys(ys).sort().join(", "))):null,
+    st.noYr.length?gxE("div",{className:"text-[11px] mt-2",style:{color:"#8C6A1E"}},"Add a DOB to copy: "+st.noYr.slice(0,12).map(function(l){return l.tag||l.nickname||"(no tag)"}).join(", ")+(st.noYr.length>12?" …":"")):null)}
 function gxL2RBreed(dam){return typeof gxHerdEweBreed==="function"?gxHerdEweBreed(dam):""}
 /* v79: All Lambs pedigree line reads Sire x Dam's Sire (Dam), dam's sire looked up on the Herd Roster */
 function gxHerdAll(){var h=gxHd.herd,s=gxHd.sold;if(!h||!h.length){try{var d=JSON.parse(localStorage.getItem("pcl:sheepwrld:herd")||"null")||{};h=d.herdSheep||[];s=s&&s.length?s:(d.soldEwes||[])}catch(e){h=[]}}return[].concat(h||[],s||[])}
