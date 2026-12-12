@@ -75,9 +75,38 @@
     .gx-body .grid > * { min-width: 0; }
     /* v92: app runs up under the clock/battery: dark top, no white haze */
     html, body { background: #111111; }
-    .gx-hdr { padding-top: calc(24px + env(safe-area-inset-top)) !important; }
-    @media (max-width: 767px) { .gx-hdr { padding-top: calc(12px + env(safe-area-inset-top)) !important; } }
+    .gx-hdr { padding-top: calc(36px + env(safe-area-inset-top)) !important; }
+    @media (max-width: 767px) { .gx-hdr { padding-top: calc(34px + env(safe-area-inset-top)) !important; } }
     body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #111111; z-index: 9990; pointer-events: none; }
+    /* v126: iOS 26.1+ home-screen apps colour the strip behind the clock from a REAL element fixed at
+       the very top (a ::before doesn't count). Without one iOS shows a blurred shadow of whatever is
+       scrolling under it — the "fuzzy top". This bar is that element, solid #111111. */
+    /* v126 phone layout fixes */
+    @media (max-width: 640px) {
+      /* card headers: title stays on one line; buttons drop to their own row (right side) when there isn't room */
+      .gx-card > .flex.justify-between:has(> .gx-h) { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+      .gx-card > .flex.justify-between > .gx-h { white-space: nowrap; margin-bottom: 0 !important; }
+      .gx-card > .flex.justify-between:has(> .gx-h) > :is(div.flex, button):last-child:not(.gx-h):not(:has(select, input)) { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+      .gx-card > .flex.justify-between:has(> .gx-h) button { white-space: nowrap; }
+      /* checkbox rows (Ref. Sires filter): wrap instead of squeezing each label into a column */
+      .gx-body .flex.justify-between:has(> label > input[type=checkbox]) { flex-wrap: wrap; row-gap: 6px; column-gap: 14px; }
+      .gx-body .flex.justify-between > label:has(> input[type=checkbox]) { white-space: nowrap; margin-left: 0 !important; }
+      /* Weekly Report tables stay inside their card */
+      .gx-body .gx-card > table { width: 100% !important; max-width: 100%; }
+      .gx-body .gx-card > table th.gx-colbtn { white-space: normal !important; }
+      .gx-body .gx-card > table td { overflow-wrap: anywhere; }
+      .gx-body .gx-card > table:not(.gx-fit-wrap) th, .gx-body .gx-card > table:not(.gx-fit-wrap) td { white-space: normal !important; }
+      html body .gx-body .gx-card > table td[data-l="DAILY FEED"] { white-space: nowrap !important; }
+    }
+    /* v126: wide screens — the weight and tag the phone layout adds to a name cell get their own spot */
+    @media (min-width: 901px) {
+      .gx-body td .rd-wt { float: right; margin-left: 12px; font-size: 13px; font-weight: 700; color: #6B6457; }
+      .gx-body td .rd-tg { margin-left: 6px; font-size: 12.5px; font-weight: 400; color: #8A8478; }
+    }
+    /* file pickers match the app's buttons */
+    .gx-body input[type=file] { font-size: 14px; color: #6B6457; max-width: 100%; }
+    .gx-body input[type=file]::file-selector-button { font: 600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 7px 14px; margin-right: 10px; border: 1px solid #AEB3BA; border-radius: 999px; background: #fff; color: #4B5058; cursor: pointer; }
+    #gsc-topcap { position: fixed; top: 0; left: 0; right: 0; width: 100%; height: calc(env(safe-area-inset-top) + 26px); background: #111111; z-index: 9985; pointer-events: none; }
   </style>
   <style id="gx-theme-vars">:root{--gx-acc:#7A8089;--gx-acc2:#C9CDD3;--gx-ink:#111111;--gx-tint:#F2F2F3;--gx-btnfg:#FFFFFF}</style>
   <!-- v77: phone tables fit the screen (pick columns + auto-shrink text), never run off the page -->
@@ -134,11 +163,12 @@ function apply(t){if(window.gscFL){var ths0=t.querySelectorAll('thead th');[].fo
   [].forEach.call(ths,function(h,i){h.classList.toggle('gx-ph',hide[i])});
   t.querySelectorAll('tbody tr').forEach(function(tr){var i=0;[].forEach.call(tr.children,function(td){var cs=td.colSpan||1;if(cs===1)td.classList.toggle('gx-ph',!!hide[i]);i+=cs})});
   var last=ths[ths.length-1];if(last)last.classList.add('gx-colbtn')}
-function fit(t){var host=t.parentElement;if(!host)return;var avail=host.clientWidth;
+function wid(t){var w=Math.max(t.scrollWidth,t.offsetWidth,Math.ceil(t.getBoundingClientRect().width));t.querySelectorAll('tr').forEach(function(r,i){if(i<40)w=Math.max(w,r.scrollWidth,Math.ceil(r.getBoundingClientRect().width))});return w}
+function fit(t){var host=t.parentElement;if(!host)return;var avail=Math.min(host.clientWidth,document.documentElement.clientWidth-Math.max(0,host.getBoundingClientRect().left)*2);
   t.classList.remove('gx-fit-wrap','gx-fit-force');var fs;
-  for(fs=MAX;fs>=12;fs-=0.5){t.style.setProperty('--gxfs',fs+'px');if(t.scrollWidth<=avail+1)return}
+  for(fs=MAX;fs>=12;fs-=0.5){t.style.setProperty('--gxfs',fs+'px');if(wid(t)<=avail+1)return}
   t.classList.add('gx-fit-wrap');
-  for(fs=13;fs>=MIN;fs-=0.5){t.style.setProperty('--gxfs',fs+'px');if(t.scrollWidth<=avail+1)return}
+  for(fs=13;fs>=MIN;fs-=0.5){t.style.setProperty('--gxfs',fs+'px');if(wid(t)<=avail+1)return}
   t.classList.add('gx-fit-force')}
 function all(){var on=PHONE.matches;document.documentElement.classList.toggle('gx-fit',on);if(!on)return;document.querySelectorAll('.gx-body table').forEach(function(t){apply(t);fit(t)})}
 var q=0;function sched(){if(q)return;q=1;requestAnimationFrame(function(){q=0;all()})}
@@ -205,6 +235,7 @@ addEventListener('scroll',function(){if(menu&&!menu.classList.contains('gx-opts-
   </script>
 </head>
 <body>
+  <div id="gsc-topcap" aria-hidden="true"></div>
   <div id="gsc-cover" style="display:none">
     <img src="./logo-cover.png" alt="Petry Club Lambs" />
     <button id="gsc-cover-open" type="button">Open</button>
@@ -256,6 +287,9 @@ addEventListener('scroll',function(){if(menu&&!menu.classList.contains('gx-opts-
   <script src="./feednames.js"></script>
   <script src="./v90.js"></script>
     <script src="./bundle.js"></script>
+  <script src="./navbar.js"></script>
+  <script src="./sirepick.js"></script>
+  <script src="./expage.js"></script>
   <script>
     // Registers the service worker so the app shell (HTML/CSS/JS/icons) is cached
     // and keeps working with no internet connection after the first successful load.
@@ -292,6 +326,25 @@ addEventListener('scroll',function(){if(menu&&!menu.classList.contains('gx-opts-
         }).catch(() => {});
       });
     }
+  </script>
+  <script>
+    // v126: "Add Sheep" / "Add Animal" open their form at the bottom of a long list. Bring the new form
+    // into view so tapping the button visibly does something.
+    (function () {
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest(".gx-body button") : null;
+        if (!b || !/^\+?\s*Add (Sheep|Animal|Exhibitor|Lamb|Ewe|Buck)\b/i.test((b.textContent || "").trim())) return;
+        var before = new Set([].slice.call(document.querySelectorAll(".gx-body input, .gx-body select, .gx-body textarea")));
+        setTimeout(function () {
+          if (document.querySelector(".gx-modal, .rd-sheet")) return; // it opened a pop-up instead
+          var fresh = [].slice.call(document.querySelectorAll(".gx-body input, .gx-body select, .gx-body textarea")).filter(function (x) { return !before.has(x) && x.offsetParent; });
+          if (!fresh.length) return;
+          var box = fresh[0].closest(".p-3, .p-4, .p-5") || fresh[0];
+          var top = box.getBoundingClientRect().top + window.scrollY - 90;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        }, 350);
+      }, true);
+    })();
   </script>
 </body>
 </html>

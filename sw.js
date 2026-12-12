@@ -1,8 +1,11 @@
-const CACHE_NAME = "petry-app-v91";
+const CACHE_NAME = "petry-app-v92";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./bundle.js",
+  "./navbar.js",
+  "./expage.js",
+  "./sirepick.js",
   "./firebase-vendor.js",
   "./additions.js",
   "./feednames.js",

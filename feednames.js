@@ -1,4 +1,4 @@
-// v94 feed short names (Dec 9, 2026). Loaded before v90.js and bundle.js.
+// v94 feed short names (Dec 9, 2026; v125 Dec 10). Loaded before v90.js and bundle.js.
 //
 //   • Every feed record keeps its full product name. A short name ("X Factor", "NewCo") is what
 //     shows everywhere: Feeds tab, pop-ups, Weekly Report, PDF / Excel, showman view.
@@ -7,6 +7,9 @@
 //     a box left empty shows the full name. ↺ puts the starter name back.
 //   • Feed dropdown: short names only. "Most used" on top, then brands in the order set in Settings.
 //   • Two products with the same short name get a warning in Settings.
+//   • v125: custom feeds are one list for all years (Manage Feeds, dropdown, short names).
+//     Delete / edit change every year. A same-name warning on a hand-typed name has
+//     "Same product — combine", which moves those feed records onto the other name.
 (function () {
   "use strict";
   var LS = "pcl:", KEY = "sheepwrld:feednames", DASH = " – ";
@@ -76,7 +79,7 @@
     if (usageCache && Date.now() - usageAt < 4000) return usageCache;
     var c = {}, years = lsGet("sheepwrld:years") || [];
     var ys = {}; years.forEach(function (y) { ys[typeof y === "object" ? (y.id || y.key || y.name) : y] = 1; });
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), m = /^gsc:sheepwrld:showbarn:(.+)$/.exec(k || ""); if (m) ys[m[1]] = 1; } } catch (e) {}
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), m = /^pcl:sheepwrld:showbarn:(.+)$/.exec(k || ""); if (m) ys[m[1]] = 1; } } catch (e) {}
     Object.keys(ys).forEach(function (y) {
       var d = lsGet("sheepwrld:showbarn:" + y); if (!d || !d.feedLog) return;
       Object.keys(d.feedLog).forEach(function (sid) {
@@ -85,11 +88,88 @@
     });
     usageCache = c; usageAt = Date.now(); return c;
   }
-  function customAll() {
+  // v125: every Show Lambs year key (2023, 2024 … and All Time)
+  function yearKeys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^pcl:sheepwrld:showbarn:/.test(k || "")) out.push(k.slice(LS.length)); } } catch (e) {}
+    return out;
+  }
+  // Custom feeds from every year, one per name. `first` (the open year's list) goes first.
+  function customAll(first) {
     var out = {}, list = [];
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^gsc:sheepwrld:showbarn:/.test(k || "")) continue; var d = lsGet(k.slice(LS.length)); (d && d.customFeeds || []).forEach(function (f) { if (f && f.name && !out[f.name]) { out[f.name] = 1; list.push(f); } }); } } catch (e) {}
+    function add(f) { var n = f && String(f.name || "").trim(); if (n && !out[n]) { out[n] = 1; list.push(f); } }
+    (first || []).forEach(add);
+    yearKeys().forEach(function (k) { var d = lsGet(k); (d && d.customFeeds || []).forEach(add); });
     return list;
   }
+  // Change every year at once, then tell the open screen to reload from storage
+  function rewriteYears(fn) {
+    var n = 0;
+    yearKeys().forEach(function (k) { var d = lsGet(k); if (d && typeof d === "object" && fn(d, k)) { save(k, d); n++; } });
+    usageCache = null;
+    try { window.dispatchEvent(new Event("gsc-reload-season")); } catch (e) {}
+    try { window.dispatchEvent(new Event("gsc-feednames")); } catch (e) {}
+    return n;
+  }
+  function eachLine(d, fn) {
+    var ch = false;
+    Object.keys(d.feedLog || {}).forEach(function (sid) {
+      (d.feedLog[sid] || []).forEach(function (u) { (u && u.lines || []).forEach(function (l) { if (l && fn(l)) ch = true; }); });
+    });
+    return ch;
+  }
+  function moveShort(from, to) {
+    var dd = data(), ch = false;
+    if (has(dd.short, from)) { if (to && !has(dd.short, to) && !isBuiltin(to)) dd.short[to] = dd.short[from]; delete dd.short[from]; ch = true; }
+    if (ch) write(dd);
+  }
+  function isBuiltin(p) { return builtins().some(function (b) { return fullOf(b) === p; }); }
+
+  // Remove a custom feed from the list in every year. Feed records that use it are not touched.
+  function removeCustom(m) {
+    var name = String(m && m.name || "").trim(); if (!name) return;
+    if (!confirm("Remove \"" + name + "\" from your feed list?\n\nIt comes off the list in every year. Feed records that already use it stay as they are.")) return;
+    rewriteYears(function (d) {
+      var a = d.customFeeds || [], b = a.filter(function (f) { return String(f && f.name || "").trim() !== name; });
+      if (b.length === a.length) return false; d.customFeeds = b; return true;
+    });
+  }
+  // Edit a custom feed in every year. A new name carries its feed records and short name with it.
+  function updateCustom(id, draft) {
+    var orig = null;
+    yearKeys().some(function (k) { var d = lsGet(k); (d && d.customFeeds || []).some(function (f) { if (f && f.id === id) { orig = f; return true; } return false; }); return !!orig; });
+    if (!orig || !draft) return;
+    var oldName = String(orig.name || "").trim(), newName = String(draft.name || "").trim();
+    if (!newName) { alert("Give the feed a name."); return; }
+    if (newName !== oldName && customAll().some(function (f) { return String(f.name || "").trim() === newName; }) &&
+      !confirm("\"" + newName + "\" is already on your feed list. Combine \"" + oldName + "\" into it?\n\nFeed records that say \"" + oldName + "\" will say \"" + newName + "\".")) return;
+    var fields = {}; ["category", "cp", "fat", "fib", "use"].forEach(function (k) { if (draft[k] !== undefined) fields[k] = draft[k]; });
+    rewriteYears(function (d) {
+      var ch = false, seen = {};
+      d.customFeeds = (d.customFeeds || []).map(function (f) {
+        if (f && String(f.name || "").trim() === oldName) { ch = true; return Object.assign({}, f, fields, { name: newName }); }
+        return f;
+      }).filter(function (f) { var n = String(f && f.name || "").trim(); if (!n) return true; if (seen[n]) { ch = true; return false; } seen[n] = 1; return true; });
+      if (newName !== oldName && eachLine(d, function (l) { if (l.product === oldName) { l.product = newName; return true; } return false; })) ch = true;
+      return ch;
+    });
+    if (newName !== oldName) moveShort(oldName, newName);
+  }
+  // Two names for the same product: change every feed record from one to the other.
+  function combine(from, to) {
+    var n = usage()[from] || 0;
+    if (!confirm("Combine \"" + from + "\" into \"" + to + "\"?\n\n" + (n ? n + " feed record line" + (n === 1 ? "" : "s") + " in every year will say \"" + to + "\". Amounts and dates don't change." : "Nothing in your records changes.") + (customAll().some(function (f) { return f.name === from; }) ? "\n\"" + from + "\" also comes off your custom feed list." : ""))) return;
+    rewriteYears(function (d) {
+      var ch = eachLine(d, function (l) { if (l.product === from) { l.product = to; return true; } return false; });
+      var a = d.customFeeds || [], b = a.filter(function (f) { return !(f && f.name === from); });
+      if (b.length !== a.length) { d.customFeeds = b; ch = true; }
+      return ch;
+    });
+    moveShort(from, null);
+  }
+  window.gscCustomAll = customAll;
+  window.gscCustomFeedRemove = removeCustom;
+  window.gscCustomFeedUpdate = updateCustom;
 
   // ---------------------------------------------------------------- brand order
   function brandOrder() {
@@ -105,7 +185,7 @@
   // lineType: "Feed" | "Supplement" | other ; custom: the year's customFeeds
   function feedOptions(lineType, custom) {
     var bi = builtins().filter(function (m) { return lineType === "Feed" ? m.cat !== "Supplement" && m.cat !== "Mineral" : lineType === "Supplement" ? m.cat === "Supplement" || m.cat === "Mineral" : true; });
-    var cu = (custom || []).filter(function (m) { return lineType === "Feed" ? m.category !== "Supplement" : lineType === "Supplement" ? m.category === "Supplement" : true; });
+    var cu = customAll(custom).filter(function (m) { return lineType === "Feed" ? m.category !== "Supplement" : lineType === "Supplement" ? m.category === "Supplement" : true; });
     var items = cu.map(function (m) { return { value: m.name, brand: "Custom" }; }).concat(bi.map(function (m) { return { value: fullOf(m), brand: m.c }; }));
     items.forEach(function (it) { it.label = shortOf(it.value); });
     var u = usage(), groups = [];
@@ -146,14 +226,23 @@
       function reset() { var dd = data(); delete dd.short[p.full]; write(dd); }
       var dup = p.dups && p.dups[low(shortOf(p.full))];
       var others = dup ? dup.filter(function (x) { return x !== p.full; }) : [];
+      // hand-typed / custom names can be combined into the matching product (catalog first)
+      // from → to: the hand-typed name moves onto the catalog product (or the other hand-typed name)
+      var mine = !isBuiltin(p.full), typed = others.filter(function (x) { return !isBuiltin(x); });
+      var pair = !others.length ? null : mine ? [p.full, others.filter(isBuiltin)[0] || others[0]] : typed.length ? [typed[0], p.full] : null;
       return h("div", { style: { padding: "8px 0", borderBottom: "1px solid #F1ECE0" } },
         h("div", { style: { fontSize: 11.5, color: SOFT, marginBottom: 4, overflowWrap: "anywhere" } }, p.full, p.count ? h("span", { style: { color: "#B0A890" } }, "  · used " + p.count + "×") : null),
         h("div", { style: { display: "flex", gap: 6, alignItems: "center" } },
           h("input", { value: v, placeholder: p.full, onChange: function (e) { setV(e.target.value); }, onBlur: commit, onKeyDown: function (e) { if (e.key === "Enter") e.target.blur(); },
             style: { flex: 1, minWidth: 0, border: "1px solid #D3D6DA", borderRadius: 10, padding: "6px 10px", fontSize: 15, color: INK, background: "#fff", boxSizing: "border-box" } }),
-          stored && defaultOf(p.full) !== p.full ? h("button", { type: "button", title: "Use the starter short name", onClick: reset, style: btnS }, "↺") : null),
+          stored && defaultOf(p.full) !== p.full ? h("button", { type: "button", title: "Use the starter short name", onClick: reset, style: btnS }, "↺") : null,
+          p.custom ? h("button", { type: "button", title: "Remove from your feed list", onClick: function () { removeCustom({ name: p.full }); }, style: Object.assign({}, btnS, { color: "#B5534A", borderColor: "#E0B4B4" }) }, "Remove") : null),
         others.length ? h("div", { style: { fontSize: 11.5, color: "#8C6A1E", background: "#FBF3DF", borderRadius: 8, padding: "4px 8px", marginTop: 5 } },
-          "⚠ Same short name as: " + others.map(function (o) { return o; }).join(", ")) : null);
+          h("div", null, "⚠ Same short name as: " + others.join(", ")),
+          pair ? h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 5 } },
+            h("button", { type: "button", onClick: function () { combine(pair[0], pair[1]); }, style: Object.assign({}, btnS, { height: 28, fontSize: 12.5 }) }, "Same product — combine"),
+            h("span", { style: { color: SOFT } }, "or type a different short name above")) :
+          h("div", { style: { color: SOFT, marginTop: 3 } }, "Type a different short name above to tell them apart.")) : null);
     }
 
     function Group(p) {
@@ -165,7 +254,7 @@
           h("span", null, p.title, h("span", { style: { fontWeight: 400, color: SOFT, fontSize: 12, marginLeft: 6 } }, "(" + p.rows.length + ")"),
             p.warn ? h("span", { style: { color: "#8C6A1E", fontSize: 12, marginLeft: 6 } }, "⚠ " + p.warn) : null),
           h("span", { style: { color: "#4B5058" } }, open ? "▾" : "▸")),
-        open ? h("div", { style: { padding: "0 12px 6px" } }, p.rows.map(function (r) { return h(NameRow, { key: r, full: r, dups: p.dups, count: p.u[r] || 0 }); })) : null);
+        open ? h("div", { style: { padding: "0 12px 6px" } }, p.rows.map(function (r) { return h(NameRow, { key: r, full: r, dups: p.dups, count: p.u[r] || 0, custom: !!(p.cust && p.cust[r]) }); })) : null);
     }
 
     function BrandOrder() {
@@ -193,7 +282,7 @@
           h("span", null, "Short names & dropdown order"), h("span", { style: { color: "#4B5058" } }, "▸"));
       }
       var u = usage(), bi = builtins();
-      var cust = {}; (p.customFeeds || []).concat(customAll()).forEach(function (f) { if (f && f.name) cust[f.name] = 1; });
+      var cust = {}; customAll(p.customFeeds).forEach(function (f) { if (f && f.name) cust[f.name] = 1; });
       var known = {}; bi.forEach(function (b) { known[fullOf(b)] = 1; }); Object.keys(cust).forEach(function (k) { known[k] = 1; });
       var all = Object.keys(known); Object.keys(u).forEach(function (k) { if (!known[k]) all.push(k); });
       // duplicate check on what actually shows
@@ -218,9 +307,9 @@
         h(BrandOrder),
         h("div", { style: lbl }, "Short names"),
         h("input", { value: q, placeholder: "Search feeds…", onChange: function (e) { setQ(e.target.value); }, style: { width: "100%", boxSizing: "border-box", border: "1px solid #D3D6DA", borderRadius: 10, padding: "7px 10px", fontSize: 15, margin: "6px 0 10px", background: "#fff" } }),
-        h(Group, { key: "__used", title: "Used in your records", rows: usedRows, dups: dups, u: u, open: true, warn: dupCount(usedRows) ? dupCount(usedRows) + " same name" : "" }),
-        groups.map(function (g) { var w = dupCount(g.rows); return h(Group, { key: g.br, title: g.br === "Custom" ? "Custom (your feeds)" : g.br, rows: g.rows, dups: dups, u: u, forceOpen: !!ql, warn: w ? w + " same name" : "" }); }),
-        h(Group, { key: "__other", title: "Other names in your records", rows: other, dups: dups, u: u, forceOpen: !!ql }));
+        h(Group, { key: "__used", title: "Used in your records", rows: usedRows, dups: dups, u: u, cust: cust, open: true, warn: dupCount(usedRows) ? dupCount(usedRows) + " same name" : "" }),
+        groups.map(function (g) { var w = dupCount(g.rows); return h(Group, { key: g.br, title: g.br === "Custom" ? "Custom (your feeds)" : g.br, rows: g.rows, dups: dups, u: u, cust: cust, forceOpen: !!ql, warn: w ? w + " same name" : "" }); }),
+        h(Group, { key: "__other", title: "Other names in your records", rows: other, dups: dups, u: u, cust: cust, forceOpen: !!ql }));
     };
   };
 })();

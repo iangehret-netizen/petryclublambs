@@ -189,6 +189,7 @@
   // Each group: id, section (sl/hd/of), tab, label, kind (table|card), fields [[id,label,on by default]]
   var REG = [
     { id: "sl.roster.ex", sec: "sl", tab: "roster", tabLabel: "Roster", label: "Exhibitors", kind: "card", fields: [["name", "Name", 1, 1], ["age", "Age", 1], ["county", "County", 1], ["lambs", "Lambs they show", 1], ["target", "Target Show", 0], ["numSheep", "# of Sheep", 0], ["osf", "OSF", 0], ["goals", "Goals", 1]] },
+    { id: "sl.roster.exlamb", sec: "sl", tab: "roster", tabLabel: "Roster", label: "Exhibitor page · lamb lines", kind: "card", fields: [["breed", "Breed", 1], ["sex", "Sex", 1], ["tag", "Tag", 1], ["weight", "Latest weight", 1], ["adg", "ADG", 1], ["days", "Days to show", 1], ["pace", "On pace for target", 1], ["best", "Best placing", 1]] },
     { id: "sl.roster.sheep", sec: "sl", tab: "roster", tabLabel: "Roster", label: "Sheep Roster", kind: "table", colvis: "sheepwrld:colvis:roster", fields: [["name", "Name", 1, 1], ["sex", "Sex", 0], ["lEar", "L Ear", 0], ["rEar", "R Ear", 0], ["birthdate", "Birthdate", 0], ["breed", "Breed", 0], ["sire", "Sire", 0], ["dam", "Dam", 0], ["breeder", "Breeder", 0], ["price", "Price", 0], ["showman", "Showman", 1], ["county", "County", 0], ["notes", "Additional Notes", 0], ["days", "Days to Show", 1, 0, "DAYS TO SHOW"], ["inbarn", "In Barn", 1, 0, "IN BARN"]] },
     { id: "sl.weights", sec: "sl", tab: "weights", tabLabel: "Weights", label: "Lamb list", kind: "card", fields: [["name", "Name", 1, 1], ["showman", "Showman", 0], ["last", "Last weight", 1], ["adg", "ADG", 0], ["target", "Lbs to target", 0]] },
     { id: "sl.feeds", sec: "sl", tab: "feeds", tabLabel: "Feeds", label: "Lamb cards", kind: "card", fields: [["name", "Name", 1, 1], ["products", "Feed lines", 1], ["started", "Started date", 0], ["showman", "Showman", 0]] },
@@ -598,7 +599,7 @@
     var w = el("div", "");
     rows.forEach(function (r) {
       var line = el("div", "display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #E8EAEC;font-size:13px;");
-      line.appendChild(el("div", "flex:0 0 64px;color:" + SOFT + ";", esc(r[0])));
+      if (r[0]) line.appendChild(el("div", "flex:0 0 auto;min-width:52px;color:" + SOFT + ";", esc(r[0])));
       line.appendChild(el("div", "flex:1;min-width:0;", esc(r[1])));
       if (r[2] != null) line.appendChild(el("div", "flex:0 0 auto;font-weight:600;", esc(r[2])));
       w.appendChild(line);
@@ -1138,7 +1139,7 @@
       var tn = function (id, label) { try { return K.gxTabName ? K.gxTabName(sec === "sl" ? "show" : sec === "hd" ? "herd" : "of", id, label) : label; } catch (e) { return label; } };
       return h(Gn, { className: "mt-4" }, h(mn, null, "Fields on Each Tab"),
         h("div", { className: "text-[11px] text-neutral-400 mb-3" }, "Open a tab to choose what shows on its list or cards before you tap. Drag ☰ to change the order, tap Rename to change a label."),
-        tabs.map(function (t) {
+        tabs.filter(function (t) { return groupsFor(sec, t[0]).length > 0; }).map(function (t) {
           var open = OPEN.tab === sec + ":" + t[0], gs = groupsFor(sec, t[0]);
           return h("div", { key: t[0], style: { borderTop: "1px solid #E8EAEC" } },
             h("button", { type: "button", onClick: function () { OPEN.tab = open ? null : sec + ":" + t[0]; OPEN.grp = null; rr(); }, style: { display: "flex", width: "100%", alignItems: "center", gap: 8, background: "none", border: "none", padding: "11px 2px", fontSize: 15, fontWeight: 700, color: INK, textAlign: "left" } },
