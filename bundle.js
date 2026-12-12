@@ -812,7 +812,7 @@ function GxOpenTo(p){
     gxE("div",{className:"grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"},
       gxE(Fe,{label:"Open To"},gxE("select",{value:pf.openView||"showbarn",onChange:function(e){gxSetOpenView(e.target.value)},className:"w-full px-2.5 py-1.5 text-sm outline-none bg-white",style:{border:"1px solid #D3D6DA",borderRadius:"10px",color:Ge}},gxE("option",{value:"showbarn"},gxRootName("showbarn")),gxE("option",{value:"herd"},gxRootName("herd")),gxE("option",{value:"otherfarms"},gxRootName("otherfarms")))),
       gxE(Fe,{label:"Year"},gxE("select",{value:pf.openYear||"",onChange:function(e){gxSetPref("openYear",e.target.value)},className:"w-full px-2.5 py-1.5 text-sm outline-none bg-white",style:{border:"1px solid #D3D6DA",borderRadius:"10px",color:Ge}},gxE("option",{value:""},"First year in the bar"),yrs.map(function(y){return gxE("option",{key:y,value:y},y)}))),
-      gxE(Fe,{label:"Show Lambs Tab"},gxE("select",{value:pf.showTab||"roster",onChange:function(e){gxSetPref("showTab",e.target.value)},className:"w-full px-2.5 py-1.5 text-sm outline-none bg-white",style:{border:"1px solid #D3D6DA",borderRadius:"10px",color:Ge}},GX_SHOW_TABS.map(function(t){return gxE("option",{key:t[0],value:t[0]},gxTabName("show",t[0],t[1],pf.openYear||yrs[0]))}))))))
+      gxE(Fe,{label:"Show Lambs Tab"},gxE("select",{value:pf.showTab||"roster",onChange:function(e){gxSetPref("showTab",e.target.value)},className:"w-full px-2.5 py-1.5 text-sm outline-none bg-white",style:{border:"1px solid #D3D6DA",borderRadius:"10px",color:Ge}},GX_SHOW_TABS.map(function(t){return gxE("option",{key:t[0],value:t[0]},gxTabName("show",t[0],t[1],pf.openYear||yrs[0]))}))),gxE(Fe,{label:"Lambing Records Opens To"},gxE("select",{value:pf.lambView==="all"?"all":"dam",onChange:function(e){gxSetPref("lambView",e.target.value)},className:"w-full px-2.5 py-1.5 text-sm outline-none bg-white",style:{border:"1px solid #D3D6DA",borderRadius:"10px",color:Ge}},gxE("option",{value:"dam"},"By Dam"),gxE("option",{value:"all"},"All Lambs"))))))
 }
 function GxYearBar(p){
   var pf=useGx(GXK.prefs,{}),hid=pf.hiddenYears||[];
@@ -1037,7 +1037,7 @@ function GxHerdHealth(p){
 
 /* ---------- Herd: lambing all-lambs view ---------- */
 function GxLambing(p){
-  var m=ge.useState("dam"),mode=m[0],setMode=m[1],ld=useGx("gx:lambdam",null),d=ge.useState(function(){var v=ld&&ld.dam||null;if(ld)gxS.vals["gx:lambdam"]=null;return v}),dam=d[0],setDam=d[1];
+  var m=ge.useState(function(){var v=(gxGet(GXK.prefs,{})||{}).lambView;return v==="all"?"all":"dam"}),mode=m[0],setMode=m[1],ld=useGx("gx:lambdam",null),d=ge.useState(function(){var v=ld&&ld.dam||null;if(ld)gxS.vals["gx:lambdam"]=null;return v}),dam=d[0],setDam=d[1];
   ge.useEffect(function(){if(ld){setDam(ld.dam);setMode("dam");gxS.vals["gx:lambdam"]=null}},[ld&&ld.n]);
   var tabs=gxE("div",{className:"flex gap-2 mb-4"},gxChip("By Dam",mode==="dam",function(){setMode("dam")}),gxChip("All Lambs",mode==="all",function(){setMode("all")}));
   return gxE(gxF,null,tabs,mode==="dam"?gxE(Cle,Object.assign({},p.cleProps,{key:"dam-"+(dam||""),gxInitialDam:dam})):gxE(GxAllLambs,{lambing:p.cleProps.lambing,onEdit:function(l){setDam(l.dam||null);setMode("dam");setTimeout(function(){p.cleProps.startEdit(l)},0)}}))
