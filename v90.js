@@ -435,7 +435,7 @@
       add(H.lambing, "herd", { coll: "Lambing Record" });
       add(H.herdShowResults, "herd", { coll: "Result" });
       add(lsGet("sheepwrld:bucks"), "herd", { coll: "Buck" });
-      var G = lsGet("sheepwrld:of:gehret") || {};
+      var G = lsGet("sheepwrld:of:petry") || {};
       add(G.roster, "herd", { coll: "Lamb Roster" });
       add(G.sales, "herd", { coll: "Sale" });
       (G.sales || []).forEach(function (s) { add(s.lots, "herd", { coll: "Sale Lot" }); });

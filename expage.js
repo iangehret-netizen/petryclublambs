@@ -323,7 +323,7 @@
       case "hd:roster": return { list: H.herdSheep || [], kind: "auto", where: "Herd › Roster" };
       case "hd:soldewes": return { list: H.soldEwes || [], kind: "auto", where: "Herd › Sold / Removed" };
       case "hd:bucks": return { list: lsGet("sheepwrld:bucks") || H.bucks || [], kind: "buck", where: "Herd › Bucks" };
-      case "hd:lambroster": return { list: (lsGet("sheepwrld:of:gehret") || {}).roster || [], kind: "lamb", where: "Herd › Lamb Roster" };
+      case "hd:lambroster": return { list: (lsGet("sheepwrld:of:petry") || {}).roster || [], kind: "lamb", where: "Herd › Lamb Roster" };
       case "of:roster": return of ? { list: farmData(of).roster || [], kind: "lamb", where: farmName(of) + " › Roster", farm: of } : null;
       case "of:ewes": return of ? { list: farmData(of).ewes || [], kind: "ewe", where: farmName(of) + " › Ewes", farm: of } : null;
       case "of:bucks": return of ? { list: farmData(of).bucks || [], kind: "buck", where: farmName(of) + " › Bucks", farm: of } : null;
@@ -339,7 +339,7 @@
   function offspring(r, farm) {
     var out = [];
     var add = function (l, src) { (l || []).forEach(function (x) { if (matches(x.dam, r) || matches(x.sire, r) || matches(x.damTag, r)) out.push({ x: x, src: src }); }); };
-    if (farm) add(farmData(farm).roster, "Roster"); else { add(herd().lambing, "Lambing"); add((lsGet("sheepwrld:of:gehret") || {}).roster, "Lamb Roster"); }
+    if (farm) add(farmData(farm).roster, "Roster"); else { add(herd().lambing, "Lambing"); add((lsGet("sheepwrld:of:petry") || {}).roster, "Lamb Roster"); }
     var seen = {}; return out.filter(function (o) { var k = norm(o.x.farmTag || o.x.tag || o.x.scrapieTag || o.x.nickname || o.x.name) || o.x.id; if (seen[k]) return false; seen[k] = 1; return true; });
   }
   function bredRecs(r) { return (herd().breeding || []).filter(function (b) { return matches(b.ewe, r) || matches(b.eweTag, r) || matches(b.buck, r); }); }

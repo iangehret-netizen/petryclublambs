@@ -1149,7 +1149,7 @@ function gxOfData(id){if(!id)return null;var k=gxOfKey(id);if(Object.prototype.h
   if(!gxOfReq[k]){gxOfReq[k]=1;window.storage.get(k).then(function(r){return r&&r.value?JSON.parse(r.value):null}).catch(function(){return null}).then(function(v){if(!Object.prototype.hasOwnProperty.call(gxS.vals,k))gxS.vals[k]=Object.assign(gxOfBlank(),v||{});gxNotify(k)})}
   return null}
 function useOf(id){useGx(id?gxOfKey(id):"gx:none",null);return gxOfData(id)}
-window.gscOfSave=function(id,fn){return gxOfSave(id,fn)};function gxOfSave(id,fn){var cur=Object.assign(gxOfBlank(),gxOfData(id)||{}),c=JSON.parse(JSON.stringify(cur)),n=fn(c)||c;if(id===GX_HLR)n.lotByDob=!0;n=wfGuard(id,cur,n);gxOfSoldSync(cur,n);if(!wfOnFor(id))ofSalesToRoster(n);ofFillEweDob(n);gxSet(gxOfKey(id),n)}
+window.gscOfSave=function(id,fn){return gxOfSave(id,fn)};function gxOfSave(id,fn){var cur=Object.assign(gxOfBlank(),gxOfData(id)||{}),c=JSON.parse(JSON.stringify(cur)),n=fn(c)||c;if(id===GX_HLR)n.lotByDob=!0;if(id===GX_HLR){var gk={};(n.roster||[]).forEach(function(r){if(r&&r.fromLambing)gk[r.fromLambing]=1});var gr=(cur.roster||[]).filter(function(r){return r&&r.fromLambing&&!gk[r.fromLambing]}).map(function(r){return r.fromLambing});if(gr.length){n.lambRemoved=(n.lambRemoved||[]).slice();gr.forEach(function(x){if(n.lambRemoved.indexOf(x)<0)n.lambRemoved.push(x)})}}n=wfGuard(id,cur,n);gxOfSoldSync(cur,n);if(!wfOnFor(id))ofSalesToRoster(n);ofFillEweDob(n);gxSet(gxOfKey(id),n)}
 /* v61: sale lots are copied into the Roster year of the sale (one way, add-only) */
 function ofLotYear(s,l,x){return x&&x.lotByDob?(gxYear(l.dob)||gxYear(s.date)||""):(gxYear(s.date)||gxYear(l.dob)||"")}
 function ofSalesToRoster(x){var added=0;x.roster=x.roster||[];x.years=x.years||[];
@@ -2170,7 +2170,7 @@ function GxDupCard(){var st=ge.useState(null),res=st[0],setRes=st[1],list=res?re
 var GX_HLR="petry";
 function gxHlrData(){var d=gxOfData(GX_HLR);return d?Object.assign({},d,{__herd:1,lotByDob:!0}):null}
 function GxHerdLambRoster(){var raw=useOf(GX_HLR);useGx("gx:hbf","");
-  ge.useEffect(function(){if(raw&&ofNeedsRoster(raw))gxOfSave(GX_HLR,function(x){return x})},[!!raw]);
+  ge.useEffect(function(){if(raw&&ofNeedsRoster(raw))gxOfSave(GX_HLR,function(x){return x})},[!!raw]);ge.useEffect(function(){var t=setTimeout(gxLambsToRoster,400);return function(){clearTimeout(t)}},[raw]);
   if(!raw)return gxE("div",{className:"text-sm text-neutral-400 text-center py-16"},"Loading\u2026");
   var props={farm:{id:GX_HLR,name:"Petry"},data:gxHlrData(),save:function(fn){gxOfSave(GX_HLR,fn)},goEwe:function(k){var n=String(k||""),e=/^e:/.test(n)?(gxHd.herd||[]).concat(gxHd.sold||[]).filter(function(s){return"e:"+s.id===n})[0]:null;gxHerdGoDam(e?e.name:n.replace(/^t:/,""))}};
   return gxE("div",{className:"pb-16"},gxE(GxOfRoster,props))}
@@ -2365,15 +2365,16 @@ var gxL2R_busy=!1,gxL2R_again=!1;
 async function gxLambsToRoster(){var L=(gxHd.lambing||[]).filter(function(l){return l&&l.id});if(!L.length)return;
   if(gxL2R_busy){gxL2R_again=!0;return}gxL2R_busy=!0;
   try{try{await piEnsureOf(GX_HLR)}catch(e){}
-    var d=gxOfData(GX_HLR)||{},done={},tags={};(d.lambCopied||[]).forEach(function(id){done[id]=1});
-    (d.roster||[]).forEach(function(r){if(r.fromLambing)done[r.fromLambing]=1;var t=gxNorm(r.farmTag);if(t)tags[t]=1});
+    var d=gxOfData(GX_HLR)||{},done={},tags={},cut=new Date(Date.now()-200*864e5).toISOString().slice(0,10),byId={};L.forEach(function(l){byId[l.id]=l});
+    (d.lambCopied||[]).forEach(function(id){var l=byId[id];if(!l||!l.dob||String(l.dob)<cut)done[id]=1});(d.lambRemoved||[]).forEach(function(id){done[id]=1});
+    (d.roster||[]).forEach(function(r){if(r.fromLambing)done[r.fromLambing]=1;var t=gxNorm(r.farmTag);if(t)tags[(r.year||"")+"|"+t]=1});
     var add=L.filter(function(l){return!done[l.id]&&gxLambYear(l)});
     if(add.length)gxOfSave(GX_HLR,function(x){x.roster=x.roster||[];x.years=x.years||[];x.lambCopied=(x.lambCopied||[]).slice();
-      add.forEach(function(l){x.lambCopied.push(l.id);var t=gxNorm(l.tag);if(t&&tags[t])return;var y=gxLambYear(l);
+      add.forEach(function(l){if(x.lambCopied.indexOf(l.id)<0)x.lambCopied.push(l.id);if((x.roster||[]).some(function(r){return r.fromLambing===l.id}))return;var t=gxNorm(l.tag),y=gxLambYear(l);if(t&&tags[y+"|"+t])return;
         var notes=[l.lineage?"Lineage: "+l.lineage:"",l.price?"Price: "+l.price:"",l.showedBy?"Showed by: "+l.showedBy:"",l.notes].filter(Boolean).join("\n");
         var br="";try{br=l.breed||gxL2RBreed(l.dam)||""}catch(e){}
         x.roster.push({id:Nr(),year:y,farmTag:l.tag||"",nickname:l.nickname||"",scrapieTag:"",sex:l.sex==="Female"?"Ewe":l.sex==="Male"?"Ram":(l.sex||""),breed:br,sire:l.sire||"",dam:l.dam||"",dob:l.dob||"",soldTo:l.soldTo||"",showmen:[],notes:notes,fromLambing:l.id});
-        if(t)tags[t]=1;if(x.years.indexOf(y)<0)x.years.push(y)});return x})}
+        if(t)tags[y+"|"+t]=1;if(x.years.indexOf(y)<0)x.years.push(y)});return x})}
   finally{gxL2R_busy=!1;if(gxL2R_again){gxL2R_again=!1;setTimeout(gxLambsToRoster,50)}}}
 /* ---- v101: Lamb Roster status + "Copy missing lambs" (re-copies lambs that aren't in the Lamb Roster, even if marked copied before) ---- */
 function gxL2RStatus(){var L=(gxHd.lambing||[]).filter(function(l){return l&&l.id}),d=gxOfData(GX_HLR)||{},have={},tags={};
