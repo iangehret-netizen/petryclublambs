@@ -1,9 +1,10 @@
-const CACHE_NAME = "petry-app-v95";
+const CACHE_NAME = "petry-app-v96";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./bundle.js",
   "./navbar.js",
+  "./groups.js",
   "./update.js",
   "./expage.js",
   "./sirepick.js",

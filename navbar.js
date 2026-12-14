@@ -81,27 +81,27 @@
     "html.gsc-today .gx-body{display:none!important}",
     "html:not(.gsc-today) #gsc-today{display:none!important}",
     "#gsc-today{max-width:72rem;margin:0 auto;padding:16px 16px 24px;box-sizing:border-box;color:" + INK + ";font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}",
-    "#gsc-today .gt-day{font-size:12px;color:" + GOLD + ";font-weight:600;letter-spacing:.04em}",
-    "#gsc-today .gt-ttl{font-size:22px;font-weight:700;margin:2px 0 12px;color:" + CREAM + "}",
-    "#gsc-today .gt-show{display:block;width:100%;text-align:left;background:" + INK + ";color:" + GOLD2 + ";border:1px solid " + GOLD + ";border-radius:16px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font:inherit;box-sizing:border-box}",
-    "#gsc-today .gt-show .k{font-size:11px;color:" + GOLD + ";font-weight:700;letter-spacing:.08em;text-transform:uppercase}",
-    "#gsc-today .gt-show .n{font-size:20px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}",
-    "#gsc-today .gt-show .s{font-size:13px;color:" + CREAM + ";margin-top:3px}",
-    "#gsc-today .gt-show .d{float:right;text-align:right;margin-left:10px}",
-    "#gsc-today .gt-show .d b{display:block;font-size:30px;line-height:1;color:" + GOLD2 + "}",
-    "#gsc-today .gt-show .d small{font-size:11px;color:" + GOLD + "}",
-    "#gsc-today .gt-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}",
-    "#gsc-today .gt-tile{background:#fff;border:1px solid " + LINE + ";border-radius:16px;padding:12px 13px;min-width:0;text-align:left;cursor:pointer;font:inherit;color:" + INK + "}",
-    "#gsc-today .gt-tile .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:" + GOLDD + ";font-weight:700}",
-    "#gsc-today .gt-tile .v{font-size:24px;font-weight:700;line-height:1.15;margin-top:4px}",
-    "#gsc-today .gt-tile .s{font-size:12px;color:" + SOFT + ";margin-top:2px;overflow-wrap:anywhere}",
-    "#gsc-today .gt-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:" + GOLD + ";font-weight:700;margin:18px 2px 8px}",
-    "#gsc-today .gt-li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid " + LINE + ";border-radius:14px;padding:10px 14px;margin-bottom:8px;cursor:pointer;min-width:0}",
-    "#gsc-today .gt-li .t{flex:1;min-width:0}",
-    "#gsc-today .gt-li .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-    "#gsc-today .gt-li .t small{display:block;font-size:12px;color:" + SOFT + ";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-    "#gsc-today .gt-li .r{font-size:12px;color:" + MUTE + ";flex-shrink:0}",
-    "#gsc-today .gt-empty{font-size:13px;color:" + GOLD2 + ";padding:10px 2px}",
+    "#gsc-today .gt-day,#gsc-pt .gt-day{font-size:12px;color:" + GOLD + ";font-weight:600;letter-spacing:.04em}",
+    "#gsc-today .gt-ttl,#gsc-pt .gt-ttl{font-size:22px;font-weight:700;margin:2px 0 12px;color:" + CREAM + "}",
+    "#gsc-today .gt-show,#gsc-pt .gt-show{display:block;width:100%;text-align:left;background:" + INK + ";color:" + GOLD2 + ";border:1px solid " + GOLD + ";border-radius:16px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font:inherit;box-sizing:border-box}",
+    "#gsc-today .gt-show .k,#gsc-pt .gt-show .k{font-size:11px;color:" + GOLD + ";font-weight:700;letter-spacing:.08em;text-transform:uppercase}",
+    "#gsc-today .gt-show .n,#gsc-pt .gt-show .n{font-size:20px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}",
+    "#gsc-today .gt-show .s,#gsc-pt .gt-show .s{font-size:13px;color:" + CREAM + ";margin-top:3px}",
+    "#gsc-today .gt-show .d,#gsc-pt .gt-show .d{float:right;text-align:right;margin-left:10px}",
+    "#gsc-today .gt-show .d b,#gsc-pt .gt-show .d b{display:block;font-size:30px;line-height:1;color:" + GOLD2 + "}",
+    "#gsc-today .gt-show .d small,#gsc-pt .gt-show .d small{font-size:11px;color:" + GOLD + "}",
+    "#gsc-today .gt-tiles,#gsc-pt .gt-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}",
+    "#gsc-today .gt-tile,#gsc-pt .gt-tile{background:#fff;border:1px solid " + LINE + ";border-radius:16px;padding:12px 13px;min-width:0;text-align:left;cursor:pointer;font:inherit;color:" + INK + "}",
+    "#gsc-today .gt-tile .k,#gsc-pt .gt-tile .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:" + GOLDD + ";font-weight:700}",
+    "#gsc-today .gt-tile .v,#gsc-pt .gt-tile .v{font-size:24px;font-weight:700;line-height:1.15;margin-top:4px}",
+    "#gsc-today .gt-tile .s,#gsc-pt .gt-tile .s{font-size:12px;color:" + SOFT + ";margin-top:2px;overflow-wrap:anywhere}",
+    "#gsc-today .gt-h,#gsc-pt .gt-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:" + GOLD + ";font-weight:700;margin:18px 2px 8px}",
+    "#gsc-today .gt-li,#gsc-pt .gt-li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid " + LINE + ";border-radius:14px;padding:10px 14px;margin-bottom:8px;cursor:pointer;min-width:0}",
+    "#gsc-today .gt-li .t,#gsc-pt .gt-li .t{flex:1;min-width:0}",
+    "#gsc-today .gt-li .t b,#gsc-pt .gt-li .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#gsc-today .gt-li .t small,#gsc-pt .gt-li .t small{display:block;font-size:12px;color:" + SOFT + ";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#gsc-today .gt-li .r,#gsc-pt .gt-li .r{font-size:12px;color:" + MUTE + ";flex-shrink:0}",
+    "#gsc-today .gt-empty,#gsc-pt .gt-empty{font-size:13px;color:" + GOLD2 + ";padding:10px 2px}",
     // filtered-tab banner
     "#gsc-filter{display:flex;align-items:center;gap:10px;background:" + INK + ";color:" + GOLD2 + ";border:1px solid " + GOLD + ";border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;box-sizing:border-box;max-width:100%}",
     "#gsc-filter span{flex:1;min-width:0}",
@@ -166,7 +166,7 @@
       var sh = (d.shows || []).filter(function (x) { return x.id === r.showId || (r.showName && x.name === r.showName); })[0];
       out.push({ date: (sh && sh.date) || r.date || "", title: sheepName(s) + " — " + (r.placing || r.showedAs || "result"), sub: r.showName || (sh && sh.name) || "Show result", s: s, tab: "Show Results" });
     });
-    return out.filter(function (a) { var t = dnum(a.date); return t != null && t <= today0() + DAY; }).sort(function (a, b) { return dnum(b.date) - dnum(a.date); }).slice(0, 5);
+    return out.filter(function (a) { var t = dnum(a.date); return t != null && t <= today0() + DAY && t >= today0() - 30 * DAY; }).sort(function (a, b) { return dnum(b.date) - dnum(a.date); }).slice(0, 5);
   }
 
   // ---------- filtered tab (tile tap) ----------
@@ -228,22 +228,21 @@
     var due = dueList(y, d), nx = nextShow(y, d), g = [];
     barnSheep(d).forEach(function (s) { var a = adg(wts(d, s.id)); if (a != null) g.push(a); });
     var ga = g.length ? g.reduce(function (a, b) { return a + b; }, 0) / g.length : null;
-    var h = '<div class="gt-day">' + DOW[now.getDay()] + ", " + MON[now.getMonth()] + " " + now.getDate() + " · " + esc(y) + '</div><div class="gt-ttl">Today</div>';
+    // v149: each snapshot is built on its own; groups.js puts them in the order picked in Settings
+    var C = {};
     if (nx) {
       var dd = Math.round((dnum(nx.date) - t0) / DAY), n = lambsGoing(y, nx);
-      h += '<button type="button" class="gt-show" data-go="show"><div class="d"><b>' + (dd === 0 ? "0" : dd) + "</b><small>" + (dd === 0 ? "today" : dd === 1 ? "day" : "days") + '</small></div><div class="k">Next show</div><div class="n">' + esc(nx.name || "Show") + '</div><div class="s">' + fmtD(nx.date) + (n ? " · " + n + (n === 1 ? " lamb" : " lambs") + " entered" : "") + "</div></button>";
-    } else {
-      h += '<button type="button" class="gt-show" data-go="show"><div class="k">Next show</div><div class="n">Nothing on the calendar</div><div class="s">Tap to open Show Calendar</div></button>';
-    }
+      C.next = '<button type="button" class="gt-show" data-go="show"><div class="d"><b>' + (dd === 0 ? "0" : dd) + "</b><small>" + (dd === 0 ? "today" : dd === 1 ? "day" : "days") + '</small></div><div class="k">Next show</div><div class="n">' + esc(nx.name || "Show") + '</div><div class="s">' + fmtD(nx.date) + (n ? " · " + n + (n === 1 ? " lamb" : " lambs") + " entered" : "") + "</div></button>";
+    } else C.next = '<button type="button" class="gt-show" data-go="show"><div class="k">Next show</div><div class="n">Nothing on the calendar</div><div class="s">Tap to open Show Calendar</div></button>';
     var names = due.slice(0, 3).map(function (x) { return sheepName(x.s); }).join(", ") + (due.length > 3 ? " +" + (due.length - 3) : "");
-    h += '<div class="gt-tiles">';
-    h += '<button type="button" class="gt-tile" data-go="due"><div class="k">Weigh-ins due</div><div class="v">' + due.length + '</div><div class="s">' + (due.length ? esc(names) : "All weighed") + "</div></button>";
-    h += '<button type="button" class="gt-tile" data-go="adg"><div class="k">Group ADG</div><div class="v">' + (ga == null ? "—" : ga.toFixed(2)) + '</div><div class="s">' + (ga == null ? "Needs 2 weigh-ins" : "lb/day · all show lambs") + "</div></button>";
-    h += "</div>";
-    h += '<div class="gt-h">Recent activity</div>';
+    C.due = '<button type="button" class="gt-tile" data-go="due"><div class="k">Weigh-ins due</div><div class="v">' + due.length + '</div><div class="s">' + (due.length ? esc(names) : "All weighed") + "</div></button>";
+    C.adg = '<button type="button" class="gt-tile" data-go="adg"><div class="k">Group ADG</div><div class="v">' + (ga == null ? "—" : ga.toFixed(2)) + '</div><div class="s">' + (ga == null ? "Needs 2 weigh-ins" : "lb/day · all show lambs") + "</div></button>";
     var acts = recent(y, d);
-    if (!acts.length) h += '<div class="gt-empty">No weights or results yet for ' + esc(y) + ".</div>";
-    acts.forEach(function (a, i) { h += '<div class="gt-li" data-act="' + i + '"><div class="t"><b>' + esc(a.title) + "</b><small>" + esc(a.sub) + '</small></div><div class="r">' + fmtD(a.date) + "</div></div>"; });
+    C.recent = '<div class="gt-h">Recent activity</div>' + (acts.length ? "" : '<div class="gt-empty">No weights or results in the last 30 days.</div>');
+    acts.forEach(function (a, i) { C.recent += '<div class="gt-li" data-act="' + i + '"><div class="t"><b>' + esc(a.title) + "</b><small>" + esc(a.sub) + '</small></div><div class="r">' + fmtD(a.date) + "</div></div>"; });
+    var h = '<div class="gt-day">' + DOW[now.getDay()] + ", " + MON[now.getMonth()] + " " + now.getDate() + " · " + esc(y) + '</div><div class="gt-ttl">Today</div>';
+    if (window.gscTodayBody) h += window.gscTodayBody(C, { y: y, d: d });
+    else h += C.next + '<div class="gt-tiles">' + C.due + C.adg + "</div>" + C.recent;
     box.__acts = acts; box.__due = due;
     if (box.__html !== h) { box.innerHTML = h; box.__html = h; }
   }
@@ -388,12 +387,14 @@
   function start() {
     render();
     new MutationObserver(function (ms) {
-      for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && (t.closest("#gsc-nav") || t.closest("#gsc-today") || t.closest("#gsc-filter") || t.closest("#gsc-weighset"))) continue; schedule(); return; }
+      for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && (t.closest("#gsc-nav") || t.closest("#gsc-today") || t.closest("#gsc-filter") || t.closest("#gsc-weighset") || t.closest("#gsc-gp") || t.closest("#gsc-pt") || t.closest("#gsc-gpm") || t.closest("#gsc-tcset"))) continue; schedule(); return; }
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     window.addEventListener("storage", schedule);
   }
   // tap anywhere else closes an open ••• menu
   document.addEventListener("click", function (e) { if (e.target.closest && (e.target.closest(".gx-lrmenu") || e.target.closest('button[aria-label="Options"]'))) return; [].forEach.call(document.querySelectorAll(".gx-lrmenu"), function (m) { if (m.style.display !== "none") m.style.display = "none"; }); }, true);
   window.gscShowToday = showToday;
+  window.gscRenderToday = renderToday;
+  window.gscNav = { dueList: dueList, nextShow: nextShow, recent: recent, adg: adg, wts: wts, barnSheep: barnSheep, yearData: yearData, curYear: curYear, lambsGoing: lambsGoing, sheepName: sheepName, navTo: navTo, esc: esc, fmtD: fmtD, dnum: dnum, num: num, today0: today0, activeRoot: activeRoot, goRoot: goRoot, inToday: inToday, isSM: isSM, render: function () { schedule(); }, todayClick: todayClick, lsGet: lsGet, lsSet: lsSet, DOW: DOW, MON: MON };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
