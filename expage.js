@@ -368,8 +368,8 @@
     if (k !== "lamb" && kids.length) {
       h += '<div class="xp-h">Lambs</div><div class="xp-card">';
       var lastYr = null; // a thin labeled line between birth years
-      kids.slice().sort(function (a2, b2) { return String(b2.x.dob || "").localeCompare(String(a2.x.dob || "")); }).slice(0, 30).forEach(function (o) {
-        var yt = dnum(o.x.dob), yr = yt == null ? "" : String(new Date(yt).getFullYear());
+      kids.slice().sort(function (a2, b2) { var k = function (o) { return o.x.dob ? String(o.x.dob) : (window.gxBornYear && window.gxBornYear(o.x) ? window.gxBornYear(o.x) + "-00" : ""); }; return k(b2).localeCompare(k(a2)); }).slice(0, 30).forEach(function (o) {
+        var yt = dnum(o.x.dob), yr = yt == null ? (window.gxBornYear ? window.gxBornYear(o.x) : "") : String(new Date(yt).getFullYear());
         if (yr !== lastYr) { h += '<div class="xp-yr">' + (yr ? "Born " + yr : "No birth date") + "</div>"; lastYr = yr; }
         var x = o.x, sireOnly = String(x.sire || "").replace(/\s*\(.*\)\s*$/, "").trim();
         h += '<div class="xp-row xp-kid"><b>' + esc(recName(x)) + (x.sex ? " · " + esc(x.sex) : "") + "</b><span>" + esc([x.dob ? fmtD(x.dob) : "", k === "buck" ? (x.dam ? "out of " + x.dam : "") : (sireOnly ? "by " + sireOnly : "")].filter(Boolean).join(" · ") || "—") + "</span></div>";
