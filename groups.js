@@ -511,7 +511,7 @@
       box.addEventListener("click", function (e) { var b = e.target.closest("button[data-mv]"); if (!b) return; e.preventDefault(); tcMove(b.getAttribute("data-p"), b.getAttribute("data-k"), +b.getAttribute("data-mv")); box.__h = ""; drawTcSet(); });
       box.addEventListener("change", function (e) { var i = e.target; if (!i || !i.hasAttribute("data-tc")) return; var p = i.getAttribute("data-p"), k = i.getAttribute("data-tc"), c = lsGet(TC_K) || {}; c[p] = c[p] || {}; if (i.checked) delete c[p][k]; else c[p][k] = false; lsSet(TC_K, c); box.__h = ""; drawTcSet(); });
       // v153: every section folds open/closed; remembered on this phone
-      box.addEventListener("toggle", function (e) { var d = e.target; if (!d || !d.hasAttribute || !d.hasAttribute("data-fold")) return; var o = tcFold(); o[d.getAttribute("data-fold")] = d.open; try { localStorage.setItem(TCF_K, JSON.stringify(o)); } catch (x) {} box.__h = ""; }, true);
+      box.addEventListener("toggle", function (e) { var d = e.target; if (!d || !d.hasAttribute || !d.hasAttribute("data-fold")) return; var o = tcFold(), k = d.getAttribute("data-fold"); if (o[k] === d.open) return; o[k] = d.open; try { localStorage.setItem(TCF_K, JSON.stringify(o)); } catch (x) {} }, true); // v156: no redraw here (a redraw fires toggle again and looped)
     }
     // sits right after the Weigh-in Reminders card (which keeps its spot right under the tabs)
     var ws = document.getElementById("gsc-weighset"), prev = ws && ws.parentNode === te.parentNode ? ws : te;
