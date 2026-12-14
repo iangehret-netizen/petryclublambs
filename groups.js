@@ -115,6 +115,11 @@
     "#gsc-tcset .tcr{display:flex;align-items:center;gap:6px;border-top:1px solid #EEF0F2;padding:4px 0}#gsc-tcset .tcr:first-of-type{border-top:0}",
     "#gsc-tcset label{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;cursor:pointer;flex:1;min-width:0}#gsc-tcset label span{min-width:0;overflow-wrap:anywhere}",
     "#gsc-tcset .tcr button{flex-shrink:0;width:34px;height:34px;border:1px solid " + GOLD + ";border-radius:10px;background:#fff;color:" + GOLDD + ";font-weight:700;font-size:15px;cursor:pointer}#gsc-tcset .tcr button:disabled{opacity:.35;cursor:default}",
+    "#gsc-tcset details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}#gsc-tcset details>summary::-webkit-details-marker{display:none}",
+    "#gsc-tcset .tcc>summary::after,#gsc-tcset .tcs>summary::after{content:'▾';font-size:14px;color:" + SOFT + ";transition:transform .15s}#gsc-tcset details:not([open])>summary::after{transform:rotate(-90deg)}",
+    "#gsc-tcset .tcc>summary h3{margin:0}#gsc-tcset .tcc>p{margin-top:6px}",
+    "#gsc-tcset .tcs{border:1px solid " + LINE + ";border-radius:12px;padding:0 12px;margin-top:10px}#gsc-tcset .tcs>summary{padding:11px 0;font-weight:700;font-size:14.5px}#gsc-tcset .tcs>summary em{font-style:normal;font-weight:500;font-size:12px;color:" + SOFT + ";margin-left:auto}",
+    "#gsc-tcset .tcs[open]>summary{border-bottom:1px solid " + LINE + "}#gsc-tcset .tcs .tcr:first-of-type{border-top:0}",
     "#gsc-tcset input{width:20px;height:20px;accent-color:" + GOLD + ";margin:0}",
     ".gsc-ovr{margin-top:6px;border:1px solid #D3D6DA;background:#fff;color:#555;border-radius:999px;padding:4px 12px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}",
     ".gsc-ovr.on{background:" + INK + ";color:" + GOLD2 + ";border-color:" + GOLD + "}",
@@ -505,16 +510,26 @@
       box = mk("div", "gsc-tcset");
       box.addEventListener("click", function (e) { var b = e.target.closest("button[data-mv]"); if (!b) return; e.preventDefault(); tcMove(b.getAttribute("data-p"), b.getAttribute("data-k"), +b.getAttribute("data-mv")); box.__h = ""; drawTcSet(); });
       box.addEventListener("change", function (e) { var i = e.target; if (!i || !i.hasAttribute("data-tc")) return; var p = i.getAttribute("data-p"), k = i.getAttribute("data-tc"), c = lsGet(TC_K) || {}; c[p] = c[p] || {}; if (i.checked) delete c[p][k]; else c[p][k] = false; lsSet(TC_K, c); box.__h = ""; drawTcSet(); });
+      // v153: every section folds open/closed; remembered on this phone
+      box.addEventListener("toggle", function (e) { var d = e.target; if (!d || !d.hasAttribute || !d.hasAttribute("data-fold")) return; var o = tcFold(); o[d.getAttribute("data-fold")] = d.open; try { localStorage.setItem(TCF_K, JSON.stringify(o)); } catch (x) {} box.__h = ""; }, true);
     }
     // sits right after the Weigh-in Reminders card (which keeps its spot right under the tabs)
     var ws = document.getElementById("gsc-weighset"), prev = ws && ws.parentNode === te.parentNode ? ws : te;
     if (box.parentNode !== te.parentNode || box.previousSibling !== prev) te.parentNode.insertBefore(box, prev.nextSibling);
-    var lab = {}; TC[part].forEach(function (x) { lab[x[0]] = x[1]; });
-    var ord = tcOrder(part);
-    var h = "<h3>Today Snapshots</h3><p>Check what shows on " + (part === "sl" ? "Show Lambs" : "Herd") + " Today and on the Today button at the bottom. Use ↑ ↓ to change the order.</p>" +
-      ord.map(function (k, i) { return '<div class="tcr"><label><input type="checkbox" data-p="' + part + '" data-tc="' + k + '"' + (tcOn(part, k) ? " checked" : "") + "><span>" + esc(lab[k]) + '</span></label><button type="button" data-p="' + part + '" data-k="' + k + '" data-mv="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move up">↑</button><button type="button" data-p="' + part + '" data-k="' + k + '" data-mv="1"' + (i === ord.length - 1 ? " disabled" : "") + ' aria-label="Move down">↓</button></div>'; }).join("");
+    // v153: both Show Lambs and Herd snapshots show in either Settings; this part's list comes first
+    var parts = part === "sl" ? ["sl", "herd"] : ["herd", "sl"], fo = tcFold();
+    var sec = function (p) {
+      var lab = {}; TC[p].forEach(function (x) { lab[x[0]] = x[1]; });
+      var ord = tcOrder(p), on = ord.filter(function (k) { return tcOn(p, k); }).length, key = "p:" + p, open = fo[key] != null ? fo[key] : p === part;
+      return '<details class="tcs" data-fold="' + key + '"' + (open ? " open" : "") + '><summary><span>' + (p === "sl" ? "Show Lambs" : "Herd") + ' Today</span><em>' + on + " of " + ord.length + " on</em></summary>" +
+        ord.map(function (k, i) { return '<div class="tcr"><label><input type="checkbox" data-p="' + p + '" data-tc="' + k + '"' + (tcOn(p, k) ? " checked" : "") + "><span>" + esc(lab[k]) + '</span></label><button type="button" data-p="' + p + '" data-k="' + k + '" data-mv="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move up">↑</button><button type="button" data-p="' + p + '" data-k="' + k + '" data-mv="1"' + (i === ord.length - 1 ? " disabled" : "") + ' aria-label="Move down">↓</button></div>'; }).join("") + "</details>";
+    };
+    var all = fo.card == null ? true : fo.card;
+    var h = '<details class="tcc" data-fold="card"' + (all ? " open" : "") + '><summary><h3>Today Snapshots</h3></summary><p>Check what shows on Today (the Today button at the bottom and each part\'s Today). Tap a section to open or close it. Use ↑ ↓ to change the order.</p>' + parts.map(sec).join("") + "</details>";
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   }
+  var TCF_K = "gx:tcfold";
+  function tcFold() { try { return JSON.parse(localStorage.getItem(TCF_K) || "{}") || {}; } catch (e) { return {}; } }
 
   // ---------- "Overall" switch next to every Placing box ----------
   function labelText(inp) {
