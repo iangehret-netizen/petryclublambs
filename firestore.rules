@@ -8,8 +8,14 @@ service cloud.firestore {
     }
 
     // All of your records — only phones unlocked with your passcode.
+    // Gehret Sheep Co's read-only feed login (reads only, never writes).
+    function isGehretReader() {
+      return request.auth != null && request.auth.token.email == 'ian+gehretreader@gmail.com';
+    }
+
     match /petry_sync/{key} {
-      allow read, write: if isOwner();
+      allow read: if isOwner() || isGehretReader();
+      allow write: if isOwner();
     }
 
     // Showman codes. Each code is its own document, named by a scrambled form of the code,
