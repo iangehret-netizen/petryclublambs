@@ -556,7 +556,7 @@
       else b.onclick = function () { open(state.list[i], state.idx, state.list); };
       return b;
     }
-    var title = el("div", "flex:1;min-width:0;font-weight:700;font-size:17px;color:" + INK + ";overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", esc(state.title));
+    var title = el("div", "flex:1;min-width:0;font-weight:700;font-size:17px;color:" + INK + ";overflow-wrap:anywhere;", esc(state.title));
     var x = el("button", "border:none;background:none;font-size:20px;color:#8C8577;padding:0 4px;", "✕"); x.type = "button"; x.onclick = closePop;
     if (state.list && state.list.length > 1) hd.appendChild(arrow("‹", -1));
     hd.appendChild(title);
@@ -588,7 +588,7 @@
     var w = el("div", "border-top:1px solid #E8EAEC;");
     var h = el("button", "display:flex;width:100%;align-items:center;gap:8px;background:none;border:none;padding:9px 2px;text-align:left;font:14px " + FONT + ";color:" + INK + ";");
     h.type = "button";
-    h.innerHTML = '<span style="color:#7A8089;width:12px;display:inline-block">▸</span><span style="' + LBL + 'min-width:62px">' + esc(label) + '</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + SOFT + '">' + esc(summary) + "</span>";
+    h.innerHTML = '<span style="color:#7A8089;width:12px;display:inline-block">▸</span><span style="' + LBL + 'min-width:62px">' + esc(label) + '</span><span style="flex:1;min-width:0;overflow-wrap:anywhere;color:' + SOFT + '">' + esc(summary) + "</span>";
     var b = el("div", "display:none;padding:0 2px 10px 22px;");
     var built = false;
     h.onclick = function () { var on = b.style.display === "none"; if (on && !built) { buildBody(b); built = true; } b.style.display = on ? "block" : "none"; h.firstChild.textContent = on ? "▾" : "▸"; };
@@ -657,7 +657,7 @@
       var L = lambLatest(d, s);
       var c = el("button", "background:" + CREAM + ";border:1px solid " + LINE + ";border-radius:12px;padding:8px 6px;text-align:center;font:13px " + FONT + ";color:" + INK + ";overflow:hidden;");
       c.type = "button";
-      c.innerHTML = '<div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.name || "Unnamed") + '</div><div style="font-size:12px;color:' + SOFT + '">' + (L.lw ? esc(L.lw.weight) + " lb" : "—") + '</div><div style="font-size:11px;color:' + SOFT + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.breed || "") + "</div>";
+      c.innerHTML = '<div style="font-weight:700;overflow-wrap:anywhere">' + esc(s.name || "Unnamed") + '</div><div style="font-size:12px;color:' + SOFT + '">' + (L.lw ? esc(L.lw.weight) + " lb" : "—") + '</div><div style="font-size:11px;color:' + SOFT + ';overflow-wrap:anywhere">' + esc(s.breed || "") + "</div>";
       if (onTap) c.onclick = function () { onTap(s); };
       w.appendChild(c);
     });
@@ -675,7 +675,7 @@
     return { title: e.name || "Exhibitor", sub: [e.age && "Age " + e.age, e.county && e.county + " County"].filter(Boolean).join(" · "), body: body };
   }
   function chartSvg(w, s) {
-    var W = 460, H = 190, L = 40, R = 10, T = 12, B = 26;
+    var W = 320, H = 196, L = 36, R = 10, T = 12, B = 26;
     if (!w.length) return el("div", "color:" + SOFT + ";font-size:13px;padding:20px 0;text-align:center;", "No weigh-ins yet.");
     var tw = num(s.targetWeight), td = s.targetDate;
     var xs = w.map(function (p) { return parseD(p.date).getTime(); });
@@ -689,13 +689,13 @@
     function X(t) { return L + (t - minX) / (maxX - minX) * (W - L - R); }
     function Y(v) { return T + (1 - (v - minY) / (maxY - minY)) * (H - T - B); }
     var g = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block;background:' + CREAM + ';border-radius:12px;border:1px solid #E8EAEC">';
-    for (var i = 0; i <= 4; i++) { var v = minY + (maxY - minY) * i / 4, yy = Y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#E8EAEC" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="#9A9384">' + Math.round(v) + "</text>"; }
-    if (tw != null) { var ty = Y(tw); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ty + '" y2="' + ty + '" stroke="#7A8089" stroke-width="1.5" stroke-dasharray="6 5"/><text x="' + (W - R - 2) + '" y="' + (ty - 5) + '" font-size="11" text-anchor="end" fill="#4B5058">target ' + tw + "</text>"; }
-    if (td && parseD(td) && tw != null) { var tx = X(parseD(td).getTime()); g += '<circle cx="' + tx + '" cy="' + Y(tw) + '" r="4" fill="#fff" stroke="#7A8089" stroke-width="2"/>'; }
+    for (var i = 0; i <= 4; i++) { var v = minY + (maxY - minY) * i / 4, yy = Y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#45454A" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (yy + 4.5) + '" font-size="13" text-anchor="end" fill="#E9E0CB">' + Math.round(v) + "</text>"; }
+    if (tw != null) { var ty = Y(tw); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ty + '" y2="' + ty + '" stroke="#D0D5DC" stroke-width="1.5" stroke-dasharray="6 5"/><text x="' + (W - R - 2) + '" y="' + (ty - 5) + '" font-size="13" text-anchor="end" fill="#D0D5DC">target ' + tw + "</text>"; }
+    if (td && parseD(td) && tw != null) { var tx = X(parseD(td).getTime()); g += '<circle cx="' + tx + '" cy="' + Y(tw) + '" r="4" fill="#19191B" stroke="#D0D5DC" stroke-width="2"/>'; }
     var pts = w.map(function (p, i) { return X(xs[i]).toFixed(1) + "," + Y(ys[i]).toFixed(1); });
-    g += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
-    w.forEach(function (p, i) { g += '<circle cx="' + X(xs[i]).toFixed(1) + '" cy="' + Y(ys[i]).toFixed(1) + '" r="3.2" fill="#7A8089"/>'; });
-    g += '<text x="' + L + '" y="' + (H - 7) + '" font-size="11" fill="#9A9384">' + esc(fmtShort(w[0].date)) + '</text><text x="' + (W - R) + '" y="' + (H - 7) + '" font-size="11" text-anchor="end" fill="#9A9384">' + esc(fmtShort(td && tw != null && parseD(td).getTime() >= maxX ? td : w[w.length - 1].date)) + "</text>";
+    g += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#F5F6F8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    w.forEach(function (p, i) { g += '<circle cx="' + X(xs[i]).toFixed(1) + '" cy="' + Y(ys[i]).toFixed(1) + '" r="4" fill="#D0D5DC"/>'; });
+    g += '<text x="' + L + '" y="' + (H - 7) + '" font-size="13" fill="#E9E0CB">' + esc(fmtShort(w[0].date)) + '</text><text x="' + (W - R) + '" y="' + (H - 7) + '" font-size="13" text-anchor="end" fill="#E9E0CB">' + esc(fmtShort(td && tw != null && parseD(td).getTime() >= maxX ? td : w[w.length - 1].date)) + "</text>";
     g += "</svg>";
     return el("div", "", g);
   }
@@ -916,10 +916,10 @@
         var off = 0;
         if (drag) { if (i === drag.from) off = drag.dy || 0; else if (drag.from < drag.to && i > drag.from && i <= drag.to) off = -drag.h; else if (drag.from > drag.to && i < drag.from && i >= drag.to) off = drag.h; }
         return h("div", { key: it.id, className: drag && i === drag.from ? "gx-v90-dragging" : "", style: { display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", marginBottom: 6, background: CREAM, border: "1px solid " + (drag && i === drag.from ? GOLD : "#E8EAEC"), borderRadius: 10, transform: off ? "translateY(" + off + "px)" : "none", transition: drag && i === drag.from ? "none" : "transform .15s", position: "relative", zIndex: drag && i === drag.from ? 2 : 1, touchAction: "pan-y" } },
-          h("span", { onPointerDown: function (e) { start(e, i); }, title: "Hold and drag", style: { cursor: "grab", touchAction: "none", fontSize: 20, color: "#4B5058", padding: "0 6px", userSelect: "none" } }, "☰"),
+          p.lock ? null : h("span", { onPointerDown: function (e) { start(e, i); }, title: "Hold and drag", style: { cursor: "grab", touchAction: "none", fontSize: 20, color: "#4B5058", padding: "0 6px", userSelect: "none" } }, "☰"),
           h("div", { style: { flex: 1, minWidth: 0 } }, it.render()),
-          h("button", { type: "button", disabled: i === 0, onClick: function () { move(i, i - 1); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, width: 32, height: 30, opacity: i === 0 ? .35 : 1, color: "#4B5058" } }, "↑"),
-          h("button", { type: "button", disabled: i === ids.length - 1, onClick: function () { move(i, i + 1); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, width: 32, height: 30, opacity: i === ids.length - 1 ? .35 : 1, color: "#4B5058" } }, "↓"));
+          p.lock ? null : h("button", { type: "button", "aria-label": "Up", disabled: i === 0, onClick: function () { move(i, i - 1); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, width: 32, height: 30, opacity: i === 0 ? .35 : 1, color: "#4B5058" } }, "↑"),
+          p.lock ? null : h("button", { type: "button", "aria-label": "Down", disabled: i === ids.length - 1, onClick: function () { move(i, i + 1); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, width: 32, height: 30, opacity: i === ids.length - 1 ? .35 : 1, color: "#4B5058" } }, "↓"));
       }));
     }
     function writeYear(fn) {
@@ -1084,9 +1084,9 @@
       function mini(s) {
         var u = latest(d.feedLog[s.id]);
         return h("button", { key: s.id, type: "button", className: "w-full text-left", onClick: function () { p.onPick && p.onPick(s.id); }, style: { background: CREAM, border: "1px solid " + LINE, borderRadius: 12, padding: "8px 8px", fontSize: 12, color: INK, overflow: "hidden" } },
-          h("div", { style: { fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, s.name || "Unnamed"),
+          h("div", { style: { fontWeight: 700, fontSize: 13, overflowWrap: "anywhere" } }, s.name || "Unnamed"),
           !u ? h("div", { style: { color: SOFT } }, "Not set") : null,
-          u && isOn("sl.feeds", "products") ? (u.lines || []).map(function (l, i) { return h("div", { key: i, style: { display: "flex", gap: 6, alignItems: "baseline", lineHeight: 1.35 } }, h("span", { style: { color: "#4B5058", fontWeight: 700, flex: "1 1 auto", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, abbr(l.product || l.type)), h("span", { style: { flex: "0 0 auto", whiteSpace: "nowrap" } }, feedAmt(l))); }) : null,
+          u && isOn("sl.feeds", "products") ? (u.lines || []).map(function (l, i) { return h("div", { key: i, style: { display: "flex", gap: 6, alignItems: "baseline", lineHeight: 1.35 } }, h("span", { style: { color: "#4B5058", fontWeight: 700, flex: "1 1 auto", minWidth: 0, overflowWrap: "anywhere" } }, abbr(l.product || l.type)), h("span", { style: { flex: "0 0 auto", whiteSpace: "nowrap" } }, feedAmt(l))); }) : null,
           u && isOn("sl.feeds", "started") ? h("div", { style: { color: SOFT, marginTop: 2 } }, "since " + fmtShort(u.date)) : null);
       }
       return h("div", { className: "space-y-3" }, groups.filter(function (g) { return g.lambs.length; }).map(function (g) {
@@ -1111,10 +1111,11 @@
     // ---- Settings: one card per tab --------------------------------------------
     function FieldEditor(p) {
       useFL();
-      var gid = p.gid, lay = layout(gid), edS = useState(null), ed = edS[0];
+      var gid = p.gid, lay = layout(gid), edS = useState(null), ed = edS[0], mvS = useState(false), mv = mvS[0];
       function put(list) { setGroup(gid, list); }
       return h("div", { "data-gsc-noview": "1" },
-        h(DragList, { items: lay.map(function (f, i) { return { id: f.id, render: function () {
+        h("div", { style: { display: "flex", justifyContent: "flex-end", marginBottom: 8 } }, h(tt, { variant: "outline", onClick: function () { mvS[1](!mv); } }, mv ? "Done" : "Reorder")),
+        h(DragList, { lock: !mv, items: lay.map(function (f, i) { return { id: f.id, render: function () {
           return h("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
             h("input", { type: "checkbox", checked: f.on, disabled: f.locked, onChange: function () { var a = lay.slice(); a[i] = Object.assign({}, f, { on: !f.on }); put(a); }, style: { width: 18, height: 18, accentColor: GOLD } }),
             ed === f.id ? h("input", { autoFocus: true, defaultValue: f.label, onBlur: function (e) { var a = lay.slice(); a[i] = Object.assign({}, f, { label: String(e.target.value || "").trim() || f.orig }); put(a); edS[1](null); }, onKeyDown: function (e) { if (e.key === "Enter") e.target.blur(); }, style: { flex: 1, minWidth: 0, border: "1px solid #D3D6DA", borderRadius: 8, padding: "3px 6px", fontSize: 14 } })
@@ -1123,7 +1124,7 @@
         } }; }), onMove: function (ids) { var m = {}; lay.forEach(function (f) { m[f.id] = f; }); put(ids.map(function (id) { return m[id]; })); } }),
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 } },
           h("span", { style: { fontSize: 11, color: SOFT } }, "Checked fields show on the list before you tap. Everything stays saved and searchable."),
-          h("button", { type: "button", onClick: function () { if (confirm("Reset " + (regFor(gid) ? regFor(gid).label : "this group") + " to the default fields?")) resetGroup(gid); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, color: "#4B5058", whiteSpace: "nowrap", marginLeft: 8 } }, "Reset to default")));
+          h("button", { type: "button", onClick: function () { if (confirm("Reset " + (regFor(gid) ? regFor(gid).label : "this group") + " to the default fields?")) resetGroup(gid); }, style: { border: "1px solid #F4F5F7", background: "#fff", borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, color: "#4B5058", whiteSpace: "nowrap", marginLeft: 8, flexShrink: 0 } }, "Reset to default")));
     }
     var OPEN = { tab: null, grp: null };
     function groupsFor(sec, tab) {
@@ -1138,7 +1139,7 @@
       var tabs = SEC_TABS[sec] || [];
       var tn = function (id, label) { try { return K.gxTabName ? K.gxTabName(sec === "sl" ? "show" : sec === "hd" ? "herd" : "of", id, label) : label; } catch (e) { return label; } };
       return h(Gn, { className: "mt-4" }, h(mn, null, "Fields on Each Tab"),
-        h("div", { className: "text-[11px] text-neutral-400 mb-3" }, "Open a tab to choose what shows on its list or cards before you tap. Drag ☰ to change the order, tap Rename to change a label."),
+        h("div", { className: "text-[11px] text-neutral-400 mb-3" }, "Open a tab to choose what shows on its list or cards before you tap. Tap Reorder to change the order, tap Rename to change a label."),
         tabs.filter(function (t) { return groupsFor(sec, t[0]).length > 0; }).map(function (t) {
           var open = OPEN.tab === sec + ":" + t[0], gs = groupsFor(sec, t[0]);
           return h("div", { key: t[0], style: { borderTop: "1px solid #E8EAEC" } },
@@ -1217,7 +1218,7 @@
   function openFieldSheet(gid) {
     var bd = el("div", "position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99990;");
     var s = el("div", "position:fixed;left:0;right:0;bottom:0;z-index:99991;background:#fff;border-radius:20px 20px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.3);font-family:" + FONT + ";");
-    var g = regFor(gid);
+    var g = regFor(gid), mv = false;
     function close() { bd.remove(); s.remove(); }
     function draw() {
       var lay = layout(gid);
@@ -1228,7 +1229,7 @@
         cb.onchange = function () { var a = layout(gid); a[i] = Object.assign({}, a[i], { on: cb.checked }); setGroup(gid, a); draw(); };
         r.appendChild(cb);
         r.appendChild(el("div", "flex:1;font-size:15px;font-weight:600;color:" + (f.on ? INK : "#9A9384") + ";", esc(f.label)));
-        [["↑", -1], ["↓", 1]].forEach(function (x) {
+        if (mv) [["↑", -1], ["↓", 1]].forEach(function (x) {
           var b = el("button", "border:1px solid #F4F5F7;background:#fff;border-radius:999px;width:34px;height:30px;color:#4B5058;", x[0]); b.type = "button";
           var j = i + x[1];
           if (f.fixed || j < 0 || j >= lay.length || lay[j].fixed) { b.disabled = true; b.style.opacity = ".3"; }
@@ -1237,6 +1238,7 @@
         });
         s.appendChild(r);
       });
+      var rb = el("button", "border:1px solid #E4CC96;background:#fff;border-radius:999px;color:#9A7A2E;font-weight:700;width:100%;margin-top:12px;", mv ? "Finish reordering" : "Reorder"); rb.type = "button"; rb.onclick = function () { mv = !mv; draw(); }; s.appendChild(rb);
       var done = el("button", BTN_GOLD + "width:100%;margin-top:12px;", "Done"); done.type = "button"; done.onclick = close; s.appendChild(done);
     }
     bd.onclick = close;

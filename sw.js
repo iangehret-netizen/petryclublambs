@@ -1,4 +1,5 @@
-const CACHE_NAME = "petry-app-v101";
+const CACHE_NAME = "petry-app-v102";
+
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -22,6 +23,10 @@ const ASSETS_TO_CACHE = [
   "./logo-cover.png",
   "./logo-pdf.png",
   "./tailwind.css",
+  "./blackglass.css",
+  "./blackglass.js",
+  "./fonts/bebas-neue.woff2",
+  "./fonts/inter.woff2",
   "./manifest.json",
   "./apple-touch-icon.png",
   "./icon-192.png",

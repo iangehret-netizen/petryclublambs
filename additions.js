@@ -703,23 +703,22 @@
           shows.map(function (sh) {
             var res = results.filter(function (r) { return r.showId === sh.id || r.showName === sh.name; });
             return h("div", { key: sh.id, style: Object.assign({}, BOX, { marginTop: 8 }) },
-              row([h("strong", { key: "n", style: { color: INK } }, (sh.showType || sh.name) + (sh.ring ? " · Ring " + sh.ring : "")),
-                h("span", { key: "d", style: SMALL }, [fmt(sh.date), sh.time, sh.judge ? "Judge: " + sh.judge : ""].filter(Boolean).join(" · "))]),
+              h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 } }, h("div", { style: { minWidth: 0, flex: 1 } }, row([h("strong", { key: "n", style: { color: INK } }, (sh.showType || sh.name) + (sh.ring ? " · Ring " + sh.ring : "")),
+                h("span", { key: "d", style: SMALL }, [fmt(sh.date), sh.time, sh.judge ? "Judge: " + sh.judge : ""].filter(Boolean).join(" · "))])),
+                sm ? null : K.gxLRPill([["Results", function () { var rows = {}; (sh.attendees || []).forEach(function (sid) { var r = res.filter(function (x) { return x.sheepId === sid; })[0]; rows[sid] = r ? { placing: r.placing || "", showedAs: r.showedAs || "" } : {}; }); setResEd({ show: sh, rows: rows }); }],
+                  ["Edit", function () { setShEd(clone(sh)); }],
+                  sh.ring ? null : ["Split into Ring A / B", function () { splitRings(sh); }],
+                  ["Delete", function () { removeShow(sh); }, "del"]].filter(Boolean), { right: true })),
               (sh.attendees || []).length ? h("div", { style: Object.assign({ marginTop: 4 }, SMALL) }, "Showing: " + sh.attendees.map(sheepName).join(", ")) : null,
               sh.notes ? h("div", { style: { marginTop: 4, fontSize: 13 } }, sh.notes) : null,
-              res.length ? h("div", { style: { marginTop: 6 } }, res.map(function (r) { return h("div", { key: r.id, style: { fontSize: 13 } }, h("span", null, sheepName(r.sheepId) + ": "), h("span", { style: { color: GOLD, fontWeight: 700 } }, r.placing || "—"), r.showedAs ? h("span", { style: SMALL }, " · " + r.showedAs) : null); })) : null,
-              sm ? null : row([
-                h("span", { key: "r" }, btn("Results", function () { var rows = {}; (sh.attendees || []).forEach(function (sid) { var r = res.filter(function (x) { return x.sheepId === sid; })[0]; rows[sid] = r ? { placing: r.placing || "", showedAs: r.showedAs || "" } : {}; }); setResEd({ show: sh, rows: rows }); })),
-                h("span", { key: "e" }, btn("Edit", function () { setShEd(clone(sh)); })),
-                sh.ring ? null : h("span", { key: "sp" }, btn("Split into Ring A / B", function () { splitRings(sh); })),
-                h("span", { key: "x" }, delBtn("Delete show", function () { removeShow(sh); }))], { marginTop: 8, gap: 6 }));
+              res.length ? h("div", { style: { marginTop: 6 } }, res.map(function (r) { return h("div", { key: r.id, style: { fontSize: 13 } }, h("span", null, sheepName(r.sheepId) + ": "), h("span", { style: { color: GOLD, fontWeight: 700 } }, r.placing || "—"), r.showedAs ? h("span", { style: SMALL }, " · " + r.showedAs) : null); })) : null);
           }),
           sm ? null : row([
             h("span", { key: "a" }, h(tt, { onClick: function () { setShEd({ _new: true, id: rid(), eventId: ev.id, showType: "", ring: "", date: (shows[shows.length - 1] || {}).date || ev.weighDate || "", time: "", judge: "", attendees: [], notes: "" }); } }, "+ Add Show")),
-            loose.length ? h("span", { key: "m" }, btn("Move an existing show in", function () { setMoving(!moving); })) : null,
-            h("span", { key: "e" }, btn("Edit Event", function () { setEvEd(clone(ev)); })),
-            shows.length ? h("span", { key: "t" }, btn("Save as template", saveTemplate)) : null,
-            h("span", { key: "x" }, delBtn("Delete event", deleteEvent))], { marginTop: 10, gap: 6 }),
+            K.gxLRPill([["Edit Event", function () { setEvEd(clone(ev)); }],
+              loose.length ? ["Move an existing show in", function () { setMoving(!moving); }] : null,
+              shows.length ? ["Save as template", saveTemplate] : null,
+              ["Delete", deleteEvent, "del"]].filter(Boolean), { right: true })], { marginTop: 10, gap: 6, justifyContent: "space-between" }),
           moving ? h("div", { style: Object.assign({}, BOX, { marginTop: 8 }) }, h("div", { style: SMALL }, "Tap a show to move it into " + ev.name + ":"),
             loose.map(function (s) { return h("div", { key: s.id, style: { marginTop: 4 } }, btn((s.name || "Unnamed") + (s.date ? " · " + fmt(s.date) : ""), function () { moveIn(s); })); })) : null) : null]);
     }

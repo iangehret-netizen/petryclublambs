@@ -13,11 +13,11 @@
   var N = function () { return window.gscNav || null; };
 
   var GROUPS = {
-    showbarn: [["today", "Today", ["__today", "weekly"]], ["lambs", "Lambs", ["roster", "preroster"]], ["data", "Data", ["weights", "feeds", "exercise", "health"]], ["shows", "Shows", ["calendar", "results"]], ["more", "More", ["years"]]],
-    herd: [["today", "Today", ["__today"]], ["lambs", "Lambs", ["lambroster", "hsales"]], ["ewes", "Ewes", ["roster", "breeding", "lambing", "results"]], ["bucks", "Bucks", ["bucks", "refsires"]], ["other", "Other", ["hhealth", "soldewes", "notebook", "activity", "hsettings"]]],
+    showbarn: [["today", "Summary", ["__today", "weekly"]], ["lambs", "Lambs", ["roster", "preroster"]], ["data", "Data", ["weights", "feeds", "exercise", "health"]], ["shows", "Shows", ["calendar", "results"]], ["more", "More", ["years"]]],
+    herd: [["today", "Summary", ["__today"]], ["lambs", "Lambs", ["lambroster", "hsales"]], ["ewes", "Ewes", ["roster", "breeding", "lambing", "results"]], ["bucks", "Bucks", ["bucks", "refsires"]], ["other", "Other", ["hhealth", "soldewes", "notebook", "activity", "hsettings"]]],
     otherfarms: [["farms", "Farms", ["__farms"]], ["lambs", "Lambs", ["quick", "roster", "sales", "results"]], ["stock", "Stock", ["ewes", "bucks"]], ["more", "More", ["notes", "settings"]]]
   };
-  var VIRT = { __today: "Today", __farms: "Farms" };
+  var VIRT = { __today: "Summary", __farms: "Farms" };
 
   // ---------- small helpers ----------
   function mk(tag, id, html) { var e = document.createElement(tag); if (id) e.id = id; if (html != null) e.innerHTML = html; return e; }
@@ -218,7 +218,7 @@
     if (cg && cg.items.length > 1) {
       if (!gp) { gp = mk("div", "gsc-gp"); gp.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (!b) return; var r2 = root(), te2 = tabsEl(), g2 = groupOf(groupsFor(r2, te2), b.getAttribute("data-i")); smGo(r2, te2, g2 ? g2.id : "", b.getAttribute("data-i")); }); }
       if (gp.parentNode !== te.parentNode || gp.nextSibling !== te) te.parentNode.insertBefore(gp, te);
-      var h = cg.items.map(function (id) { return '<button type="button" class="gp' + (id === cur ? " on" : "") + '" data-i="' + esc(id) + '">' + esc(id === "__today" ? "Today" : labelOf(te, id)) + "</button>"; }).join("");
+      var h = cg.items.map(function (id) { return '<button type="button" class="gp' + (id === cur ? " on" : "") + '" data-i="' + esc(id) + '">' + esc(id === "__today" ? "Summary" : labelOf(te, id)) + "</button>"; }).join("");
       if (gp.__h !== h) { gp.innerHTML = h; gp.__h = h; }
     } else if (gp) gp.remove();
     if (virt[r] === "__today") smToday(te); else setPT(null);
@@ -239,7 +239,7 @@
     var y = n.curYear(), d = n.yearData(y), now = new Date(), t0v = n.today0();
     var lambs = n.barnSheep(d), due = n.dueList(y, d), nx = n.nextShow(y, d);
     var sm = window.__gscShowman || {}, who = sm.name || sm.showman || "";
-    var h = '<div class="gt-day">' + n.DOW[now.getDay()] + ", " + n.MON[now.getMonth()] + " " + now.getDate() + " · " + esc(y) + '</div><div class="gt-ttl">Today' + (who ? " · " + esc(who) : "") + "</div>";
+    var h = '<div class="gt-day">' + "<span>" + n.DOW[now.getDay()] + ", " + n.MON[now.getMonth()] + " " + now.getDate() + "</span>" + n.yrTag(y) + '</div><div class="gt-ttl">Summary' + (who ? " · " + esc(who) : "") + "</div>";
     if (nx) { var dd = Math.round((n.dnum(nx.date) - t0v) / DAY); h += '<button type="button" class="gt-show" data-smgo="calendar"><div class="d"><b>' + dd + "</b><small>" + (dd === 1 ? "day" : "days") + '</small></div><div class="k">Next show</div><div class="n">' + esc(nx.name || "Show") + '</div><div class="s">' + n.fmtD(nx.date) + "</div></button>"; }
     else h += '<button type="button" class="gt-show" data-smgo="calendar"><div class="k">Next show</div><div class="n">Nothing on the calendar</div></button>';
     h += '<div class="gt-tiles"><button type="button" class="gt-tile" data-smgo="weights"><div class="k">Weigh-ins due</div><div class="v">' + due.length + '</div><div class="s">' + (due.length ? esc(due.slice(0, 3).map(function (x) { return n.sheepName(x.s); }).join(", ")) : "All weighed") + "</div></button></div>";
@@ -282,7 +282,7 @@
   function layout(items) {
     var h = "", run = [];
     var flush = function () { if (!run.length) return; h += '<div class="gt-tiles">' + run.join("") + "</div>"; run = []; };
-    items.forEach(function (it) { if (!it) return; if (it.tile) run.push(it.html); else { flush(); h += it.html; } });
+    items.forEach(function (it) { if (!it || !it.html || /class="gt-empty"/.test(it.html)) return; if (it.tile) run.push(it.html); else { flush(); h += it.html; } });
     flush(); return h;
   }
   window.gscTodayOn = tcOn;
@@ -357,7 +357,7 @@
   function herdHTML(withHead) {
     var C = herdCards(), items = tcOrder("herd").filter(function (k) { return tcOn("herd", k); }).map(function (k) { return C[k]; });
     var h = withHead ? '<div class="gt-sec">Herd</div>' : "";
-    return h + (items.length ? layout(items) : '<div class="gt-empty">All Herd snapshots are turned off in Herd Settings.</div>');
+    var b = items.length ? layout(items) : ""; if (withHead) return b ? h + b : ""; return h + (b || '<div class="gt-empty">' + (items.length ? "Nothing to show yet." : "All Herd snapshots are turned off in Herd Settings.") + "</div>");
   }
   // ---------- new Show Lambs snapshots ----------
   function slExtraCards(y, d) {
@@ -401,8 +401,10 @@
     var map = { next: C.next ? { html: C.next } : null, due: { tile: true, html: C.due }, adg: { tile: true, html: C.adg }, recent: { html: C.recent }, weekly: W ? { html: W } : null };
     Object.keys(X).forEach(function (k) { map[k] = X[k]; });
     var items = tcOrder("sl").filter(function (k) { return tcOn("sl", k); }).map(function (k) { return map[k]; });
-    var h = (bodyMode === "all" ? '<div class="gt-sec" style="border-top:0;margin-top:4px;padding-top:0">Show Lambs</div>' : "") + (items.length ? layout(items) : '<div class="gt-empty">All Show Lambs snapshots are turned off in Show Lambs Settings.</div>');
-    if (bodyMode === "all") h += herdHTML(true) + farmsHTML(false);
+    // v166: a section with nothing in it stays off the screen
+    var b = items.length ? layout(items) : "", h = b ? (bodyMode === "all" ? '<div class="gt-sec" style="border-top:0;margin-top:4px;padding-top:0">Show Lambs</div>' : "") + b : "";
+    if (!b && bodyMode !== "all") h = '<div class="gt-empty">' + (items.length ? "Nothing to show yet." : "All Show Lambs snapshots are turned off in Show Lambs Settings.") + "</div>";
+    if (bodyMode === "all") h += herdHTML(true) + farmsHTML(false); if (!h) h = '<div class="gt-empty">Nothing to show yet. Add lambs or a show and it will show up here.</div>';
     return h;
   };
   function weeklyHTML() {
@@ -415,6 +417,7 @@
       if (inW.length) { weighed++; var last = inW[inW.length - 1], prev = before[before.length - 1]; if (prev) { var g = last.w - prev.w; gains.push(g); if (g < 0) flags++; } }
       else if (!(window.gscWeighOff && window.gscWeighOff(y, s.id))) { var l = w[w.length - 1]; if (!l || (now.getTime() - l.t) / DAY >= 10) flags++; }
     });
+    if (!lambs.length) return "";
     var avg = gains.length ? gains.reduce(function (p, c) { return p + c; }, 0) / gains.length : null;
     return '<div class="gt-card" data-sgo="weekly"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Weekly Report · ' + fmtD(a) + "–" + fmtD(b) + '</span><span style="font-size:12.5px;font-weight:700;color:' + GOLDD + '">Open ›</span></div>' +
       '<div class="gt-tiles" style="margin-top:8px"><div><div class="s" style="font-size:12px;color:' + SOFT + '">Lambs weighed</div><div style="font-weight:700;font-size:20px">' + weighed + " of " + lambs.length + '</div></div><div><div class="s" style="font-size:12px;color:' + SOFT + '">Avg gain · Needs attention</div><div style="font-weight:700;font-size:20px">' + (avg == null ? "—" : (avg >= 0 ? "+" : "") + avg.toFixed(1) + " lb") + " · " + flags + "</div></div></div></div>";
@@ -423,6 +426,7 @@
     var list = lsGet("sheepwrld:otherfarms") || [], cur = "";
     try { cur = JSON.parse(localStorage.getItem("pcl:gx:ofcur") || '""'); } catch (e) {}
     var h = full ? '<div class="gt-ttl">Farms</div>' : '<div class="gt-sec">Other Farms</div>';
+    if (!list.length && !full) return "";
     if (!list.length) return h + '<div class="gt-empty">No farms yet.</div>' + (full ? '<button type="button" class="gt-farm" data-fadd="1"><b>+ Add Farm</b></button>' : "");
     list.forEach(function (f) {
       var dd = lsGet("sheepwrld:of:" + f.id) || {}, n = (dd.roster || dd.lambs || []).length;
@@ -444,7 +448,7 @@
     if (box.parentNode !== host) host.insertBefore(box, p.te.nextSibling);
     var h = "";
     if (p.id === "__farms") h = farmsHTML(true);
-    else if (p.r === "herd") { var now = new Date(), n = N(); h = '<div class="gt-day">' + n.DOW[now.getDay()] + ", " + n.MON[now.getMonth()] + " " + now.getDate() + '</div><div class="gt-ttl">Herd Today</div>' + herdHTML(false); }
+    else if (p.r === "herd") { var now = new Date(), n = N(); h = '<div class="gt-day">' + n.DOW[now.getDay()] + ", " + n.MON[now.getMonth()] + " " + now.getDate() + '</div><div class="gt-ttl">Herd Summary</div>' + herdHTML(false); }
     else h = slPanel();
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   }
@@ -461,7 +465,7 @@
       window.gscRenderToday && window.gscRenderToday();
       h = scratch.innerHTML; scratch.remove();
     } finally { if (had) tmp.id = "gsc-today"; bodyMode = "all"; }
-    return h.replace('<div class="gt-ttl">Today</div>', '<div class="gt-ttl">Show Lambs Today</div>');
+    return h.replace('<div class="gt-ttl">Today</div>', '<div class="gt-ttl">Show Lambs Summary</div>');
   }
   function ptClick(e) {
     var t = e.target.closest("[data-go],[data-act],[data-hgo],[data-sgo],[data-farm],[data-fadd]"); if (!t) return;
@@ -508,7 +512,7 @@
     if (!part || isSM() || inBarToday() || virt[r]) { if (box) box.remove(); return; }
     if (!box) {
       box = mk("div", "gsc-tcset");
-      box.addEventListener("click", function (e) { var b = e.target.closest("button[data-mv]"); if (!b) return; e.preventDefault(); tcMove(b.getAttribute("data-p"), b.getAttribute("data-k"), +b.getAttribute("data-mv")); box.__h = ""; drawTcSet(); });
+      box.addEventListener("click", function (e) { if (e.target.closest("button[data-tcmv]")) { e.preventDefault(); tcMv = !tcMv; box.classList.toggle("mvon", tcMv); box.__h = ""; drawTcSet(); return; } var b = e.target.closest("button[data-mv]"); if (!b) return; e.preventDefault(); tcMove(b.getAttribute("data-p"), b.getAttribute("data-k"), +b.getAttribute("data-mv")); box.__h = ""; drawTcSet(); });
       box.addEventListener("change", function (e) { var i = e.target; if (!i || !i.hasAttribute("data-tc")) return; var p = i.getAttribute("data-p"), k = i.getAttribute("data-tc"), c = lsGet(TC_K) || {}; c[p] = c[p] || {}; if (i.checked) delete c[p][k]; else c[p][k] = false; lsSet(TC_K, c); box.__h = ""; drawTcSet(); });
       // v153: every section folds open/closed; remembered on this phone
       box.addEventListener("toggle", function (e) { var d = e.target; if (!d || !d.hasAttribute || !d.hasAttribute("data-fold")) return; var o = tcFold(), k = d.getAttribute("data-fold"); if (o[k] === d.open) return; o[k] = d.open; try { localStorage.setItem(TCF_K, JSON.stringify(o)); } catch (x) {} }, true); // v156: no redraw here (a redraw fires toggle again and looped)
@@ -525,9 +529,10 @@
         ord.map(function (k, i) { return '<div class="tcr"><label><input type="checkbox" data-p="' + p + '" data-tc="' + k + '"' + (tcOn(p, k) ? " checked" : "") + "><span>" + esc(lab[k]) + '</span></label><button type="button" data-p="' + p + '" data-k="' + k + '" data-mv="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Move up">↑</button><button type="button" data-p="' + p + '" data-k="' + k + '" data-mv="1"' + (i === ord.length - 1 ? " disabled" : "") + ' aria-label="Move down">↓</button></div>'; }).join("") + "</details>";
     };
     var all = fo.card == null ? true : fo.card;
-    var h = '<details class="tcc" data-fold="card"' + (all ? " open" : "") + '><summary><h3>Today Snapshots</h3></summary><p>Check what shows on Today (the Today button at the bottom and each part\'s Today). Tap a section to open or close it. Use ↑ ↓ to change the order.</p>' + parts.map(sec).join("") + "</details>";
+    var h = '<details class="tcc" data-fold="card"' + (all ? " open" : "") + '><summary><h3>Today Snapshots</h3></summary><p>Check what shows on Today (the Today button at the bottom and each part\'s Today). Tap a section to open or close it. Tap Reorder to change the order.</p><div class="tc-rb"><button type="button" data-tcmv="1">' + (tcMv ? "Done" : "Reorder") + "</button></div>" + parts.map(sec).join("") + "</details>";
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   }
+  var tcMv = false; // v164: arrows show only after Reorder is tapped
   var TCF_K = "gx:tcfold";
   function tcFold() { try { return JSON.parse(localStorage.getItem(TCF_K) || "{}") || {}; } catch (e) { return {}; } }
 

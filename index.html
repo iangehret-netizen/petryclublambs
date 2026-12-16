@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Petry Club Lambs" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#000000" />
 
   <!-- Favicon (desktop browser tab) -->
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
@@ -21,6 +21,38 @@
 
   <!-- Styling is bundled locally (no CDN) so the app works with no internet connection -->
   <link rel="stylesheet" href="./tailwind.css" />
+  <!-- v166: one-line top of the screen on phones -->
+  <style>
+    @media (max-width: 767px) {
+      .gx-hdr { padding-top: calc(30px + env(safe-area-inset-top)) !important; padding-bottom: 8px !important; }
+      .gx-hdr .gx-hkick, .gx-hdr .gx-faddbtn { display: none !important; }
+      .gx-hdr > .gx-hrow { flex-wrap: nowrap !important; align-items: center !important; gap: 10px !important; }
+      .gx-hdr > .gx-hrow:has(.gx-addyr) { flex-wrap: wrap !important; }
+      .gx-hdr .gx-hname { flex: 1 1 auto; min-width: 0; }
+      .gx-hdr .gx-hname h1 { font-size: 25px !important; line-height: 1.1 !important; white-space: nowrap; }
+      .gx-hdr .gx-hname h1 .gx-hlogo { height: 30px !important; width: 30px !important; object-fit: contain; margin-right: 8px !important; }
+      .gx-hdr .gx-hside { width: auto !important; flex: 0 1 auto; min-width: 0; align-items: flex-end !important; }
+      .gx-hdr .gx-hside > div, .gx-hdr .gx-hside > div > div { width: auto !important; max-width: 100%; }
+      .gx-hdr .gx-hside select { width: auto !important; min-width: 0 !important; max-width: 43vw; flex: 0 1 auto !important; text-overflow: ellipsis; }
+      .gx-hdr .gx-hside select[aria-label="Year"] { width: var(--yw, 92px) !important; min-width: 0 !important; padding-left: 14px !important; }
+      .gx-hdr .gx-hrow:has(select[data-long]) .gx-hlogo, .gx-hdr .gx-hrow:has(select[aria-label="Farm"]) .gx-hlogo { display: none !important; }
+      .gx-addyr > div:nth-child(2) { flex: 1 1 55%; } .gx-addyr > div:nth-child(2) input { width: 100% !important; box-sizing: border-box; }
+      .gx-hdr .gx-hrow:has(.gx-addyr) .gx-hside { flex: 1 1 100%; align-items: stretch !important; }
+    }
+    .gt-yr { white-space: nowrap; }
+    body.gx-ro .gx-body .gx-lrmenu button[data-gx-act="edit"] { display: none !important; }
+  </style>
+  <!-- v164: up / down arrows show only after Reorder is tapped -->
+  <style>
+    button[title="Move up"], button[title="Move down"], #gsc-tcset .tcr button[data-mv] { display: none !important; }
+    [data-mvon] button[title="Move up"], [data-mvon] button[title="Move down"], #gsc-tcset.mvon .tcr button[data-mv] { display: inline-flex !important; align-items: center; justify-content: center; }
+    td:has(> .flex-col > button[title="Move up"]) { padding: 0 !important; width: 0 !important; }
+    #gsc-tcset .tc-rb { display: flex; justify-content: flex-end; margin: 4px 0 8px; }
+    #gsc-tcset .tc-rb button { width: auto !important; padding: 8px 18px !important; border: 1px solid #D9C089; border-radius: 999px; background: #fff; color: #9A7A2E; font-weight: 700; font-size: 14px; min-height: 44px; }
+  </style>
+  <!-- v164: the black glass look. Remove these two lines to go back to the old look. -->
+  <link rel="stylesheet" href="./blackglass.css" />
+  <script src="./blackglass.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <style>
     html, body, #root { margin: 0; padding: 0; min-height: 100vh; }
@@ -45,6 +77,10 @@
     body.gx-ro .gx-body button:has(svg.lucide-trash-2), body.gx-ro .gx-body button:has(svg.lucide-copy),
     body.gx-ro .gx-body button:has(svg.lucide-save), body.gx-ro .gx-body button[title="Delete"] { display: none !important; }
     body.gx-sm .gx-card:has(.gx-exh-mark) button:has(svg.lucide-pencil) { display: none !important; }
+    .gx-wdgo { min-height: 52px !important; font-size: 17px !important; font-weight: 700 !important; }
+    .gx-wdbar { position: fixed; left: 50%; transform: translateX(-50%); width: calc(100vw - 20px); max-width: 460px; box-sizing: border-box; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 9970; display: flex; align-items: center; gap: 10px; padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .gx-wdbar button { min-height: 48px !important; font-size: 16px !important; }
+    @media print { .gx-wdbar { display: none !important; } }
     body.gx-nowd .gx-wd, body.gx-nowd .gx-target, body.gx-wdro .gx-wd { display: none !important; }
     body.gx-wdro .gx-target input { pointer-events: none; background: #F1F2F4 !important; }
     /* v53: tighter phone layout (computer/tablet unchanged) */
@@ -152,7 +188,7 @@ var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(fu
   </script>
   <script>
 (function(){
-var PHONE=matchMedia('(max-width:640px)');var MIN=10,MAX=14;
+var PHONE=matchMedia('(max-width:640px)');var MIN=12,MAX=14;
 var DEF={'EWE':['EWE','BRED','BUCK','EXP. LAMBING','EXP. KIDDING'],'DOE':['DOE','BRED','BUCK','EXP. KIDDING'],'TAG':['TAG','SEX','SIRE','SOLD','PRICE']};
 function heads(t){return [].map.call(t.querySelectorAll('thead th'),function(h){return (h.getAttribute('data-h')||(h.innerText||'').trim().toUpperCase())})}
 function key(hs){return 'pcl:phonecols:'+hs.filter(function(h){return h}).join('|')}

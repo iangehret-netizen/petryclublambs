@@ -81,7 +81,8 @@
     "html.gsc-today .gx-body{display:none!important}",
     "html:not(.gsc-today) #gsc-today{display:none!important}",
     "#gsc-today{max-width:72rem;margin:0 auto;padding:16px 16px 24px;box-sizing:border-box;color:" + INK + ";font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}",
-    "#gsc-today .gt-day,#gsc-pt .gt-day{font-size:12px;color:" + GOLD + ";font-weight:600;letter-spacing:.04em}",
+    "#gsc-today .gt-day,#gsc-pt .gt-day{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:" + GOLD + ";font-weight:600;letter-spacing:.04em}",
+    "#gsc-today .gt-yr,#gsc-pt .gt-yr{font-size:13px;font-weight:700;border:1px solid " + GOLD + ";border-radius:999px;padding:4px 12px;letter-spacing:0}",
     "#gsc-today .gt-ttl,#gsc-pt .gt-ttl{font-size:22px;font-weight:700;margin:2px 0 12px;color:" + CREAM + "}",
     "#gsc-today .gt-show,#gsc-pt .gt-show{display:block;width:100%;text-align:left;background:" + INK + ";color:" + GOLD2 + ";border:1px solid " + GOLD + ";border-radius:16px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font:inherit;box-sizing:border-box}",
     "#gsc-today .gt-show .k,#gsc-pt .gt-show .k{font-size:11px;color:" + GOLD + ";font-weight:700;letter-spacing:.08em;text-transform:uppercase}",
@@ -219,6 +220,8 @@
     if (on) { filt = null; applyFilter(); renderToday(); try { window.scrollTo(0, 0); } catch (e) {} }
     renderBar();
   }
+  // the season shown, kept apart from the date ("Wednesday, Dec 16" and "2027 lambs")
+  function yrTag(y) { return y ? '<span class="gt-yr">' + esc(y === "All Time" ? "All years" : y + " lambs") + "</span>" : ""; }
   function renderToday() {
     var body = document.querySelector(".gx-body"); if (!body) return;
     var box = document.getElementById("gsc-today");
@@ -233,14 +236,14 @@
     if (nx) {
       var dd = Math.round((dnum(nx.date) - t0) / DAY), n = lambsGoing(y, nx);
       C.next = '<button type="button" class="gt-show" data-go="show"><div class="d"><b>' + (dd === 0 ? "0" : dd) + "</b><small>" + (dd === 0 ? "today" : dd === 1 ? "day" : "days") + '</small></div><div class="k">Next show</div><div class="n">' + esc(nx.name || "Show") + '</div><div class="s">' + fmtD(nx.date) + (n ? " · " + n + (n === 1 ? " lamb" : " lambs") + " entered" : "") + "</div></button>";
-    } else C.next = '<button type="button" class="gt-show" data-go="show"><div class="k">Next show</div><div class="n">Nothing on the calendar</div><div class="s">Tap to open Show Calendar</div></button>';
+    } else C.next = "";
     var names = due.slice(0, 3).map(function (x) { return sheepName(x.s); }).join(", ") + (due.length > 3 ? " +" + (due.length - 3) : "");
-    C.due = '<button type="button" class="gt-tile" data-go="due"><div class="k">Weigh-ins due</div><div class="v">' + due.length + '</div><div class="s">' + (due.length ? esc(names) : "All weighed") + "</div></button>";
-    C.adg = '<button type="button" class="gt-tile" data-go="adg"><div class="k">Group ADG</div><div class="v">' + (ga == null ? "—" : ga.toFixed(2)) + '</div><div class="s">' + (ga == null ? "Needs 2 weigh-ins" : "lb/day · all show lambs") + "</div></button>";
+    C.due = !barnSheep(d).length ? "" : '<button type="button" class="gt-tile" data-go="due"><div class="k">Weigh-ins due</div><div class="v">' + due.length + '</div><div class="s">' + (due.length ? esc(names) : "All weighed") + "</div></button>";
+    C.adg = ga == null ? "" : '<button type="button" class="gt-tile" data-go="adg"><div class="k">Group ADG</div><div class="v">' + (ga == null ? "—" : ga.toFixed(2)) + '</div><div class="s">' + (ga == null ? "Needs 2 weigh-ins" : "lb/day · all show lambs") + "</div></button>";
     var acts = recent(y, d);
     C.recent = '<div class="gt-h">Recent activity</div>' + (acts.length ? "" : '<div class="gt-empty">No weights or results in the last 30 days.</div>');
     acts.forEach(function (a, i) { C.recent += '<div class="gt-li" data-act="' + i + '"><div class="t"><b>' + esc(a.title) + "</b><small>" + esc(a.sub) + '</small></div><div class="r">' + fmtD(a.date) + "</div></div>"; });
-    var h = '<div class="gt-day">' + DOW[now.getDay()] + ", " + MON[now.getMonth()] + " " + now.getDate() + " · " + esc(y) + '</div><div class="gt-ttl">Today</div>';
+    var h = '<div class="gt-day">' + "<span>" + DOW[now.getDay()] + ", " + MON[now.getMonth()] + " " + now.getDate() + "</span>" + yrTag(y) + '</div><div class="gt-ttl">Today</div>';
     if (window.gscTodayBody) h += window.gscTodayBody(C, { y: y, d: d });
     else h += C.next + '<div class="gt-tiles">' + C.due + C.adg + "</div>" + C.recent;
     box.__acts = acts; box.__due = due;
@@ -395,6 +398,6 @@
   document.addEventListener("click", function (e) { if (e.target.closest && (e.target.closest(".gx-lrmenu") || e.target.closest('button[aria-label="Options"]'))) return; [].forEach.call(document.querySelectorAll(".gx-lrmenu"), function (m) { if (m.style.display !== "none") m.style.display = "none"; }); }, true);
   window.gscShowToday = showToday;
   window.gscRenderToday = renderToday;
-  window.gscNav = { dueList: dueList, nextShow: nextShow, recent: recent, adg: adg, wts: wts, barnSheep: barnSheep, yearData: yearData, curYear: curYear, lambsGoing: lambsGoing, sheepName: sheepName, navTo: navTo, esc: esc, fmtD: fmtD, dnum: dnum, num: num, today0: today0, activeRoot: activeRoot, goRoot: goRoot, inToday: inToday, isSM: isSM, render: function () { schedule(); }, todayClick: todayClick, lsGet: lsGet, lsSet: lsSet, DOW: DOW, MON: MON };
+  window.gscNav = { dueList: dueList, nextShow: nextShow, recent: recent, adg: adg, wts: wts, barnSheep: barnSheep, yearData: yearData, curYear: curYear, yrTag: yrTag, lambsGoing: lambsGoing, sheepName: sheepName, navTo: navTo, esc: esc, fmtD: fmtD, dnum: dnum, num: num, today0: today0, activeRoot: activeRoot, goRoot: goRoot, inToday: inToday, isSM: isSM, render: function () { schedule(); }, todayClick: todayClick, lsGet: lsGet, lsSet: lsSet, DOW: DOW, MON: MON };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
